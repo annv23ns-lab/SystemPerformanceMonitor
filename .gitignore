@@ -5,30 +5,42 @@ env/
 
 # Python cache
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 
 # Environment variables
 .env
 .env.*
 !.env.example
 
-# Testing
+# Testing and coverage
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
+coverage.xml
 
 # IDE
 .vscode/
 .idea/
 
-# Build files
+# Build and distribution files
 build/
 dist/
+*.egg-info/
 
 # Logs
 *.log
+logs/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
 
 # Operating system
 Thumbs.db
 .DS_Store
+
+# Temporary files
+*.tmp
+*.bak
