@@ -475,3 +475,110 @@ https://github.com/annv23ns-lab/SystemPerformanceMonitor
 ---
 
 System Performance Monitor — Academic Python Desktop Project
+## Phase 3 – MySQL Database
+
+**Status: Completed**
+
+Phase 3 introduces persistent storage and historical data retrieval using MySQL Community Server 8.4 LTS.
+
+### Implemented Features
+
+- MySQL database schema with eight relational tables.
+- Environment-based database configuration.
+- Dedicated database user with restricted privileges.
+- Thread-safe MySQL connection pooling.
+- Automatic transaction commit and rollback.
+- System snapshot persistence.
+- CPU, memory, disk, network, and process metrics storage.
+- Periodic database writes.
+- Background database writer using threading and queue.
+- Historical data retrieval.
+- Automated unit testing.
+- Database performance benchmarking.
+
+### Database Architecture
+
+| Table | Description |
+|---|---|
+| systems | Monitored system information |
+| monitoring_snapshots | System monitoring snapshots |
+| cpu_metrics | CPU utilization and frequency |
+| memory_metrics | RAM and swap utilization |
+| disk_metrics | Disk partition utilization |
+| disk_io_metrics | Disk read/write statistics |
+| network_metrics | Network traffic statistics |
+| process_metrics | Top CPU and memory processes |
+
+### Database Configuration
+
+Create a local `.env` file using `.env.example` as a template.
+
+The application uses a dedicated MySQL account instead of the root account. Sensitive credentials are excluded from Git version control.
+
+### Automated Testing
+
+| Metric | Result |
+|---|---:|
+| Total test cases | 88 |
+| Passed | 88 |
+| Failed | 0 |
+| Pass rate | 100% |
+| Statement coverage | 91% |
+| Execution time | 2.11 seconds |
+
+Coverage scope: core, services, config, and database packages.
+
+### Database Performance Benchmark
+
+**Test Environment**
+
+- Operating System: Windows 11
+- Python: 3.14.10
+- MySQL Server: 8.4.13 LTS
+- CPU: 8 physical cores / 16 logical cores
+- RAM: 16 GB
+- Monitoring interval: 1 second
+- Database interval: 5 seconds
+- Benchmark duration: 60 seconds per run
+- Repetitions: 3 runs per architecture
+
+**Benchmark Results**
+
+| Metric | Synchronous | Asynchronous |
+|---|---:|---:|
+| Valid runs | 3/3 | 3/3 |
+| Monitoring samples | 180 | 180 |
+| Successful database writes | 36 | 36 |
+| Average collection time | 15.0976 ms | 14.1930 ms |
+| Average blocking time | 99.4836 ms | 1.0686 ms |
+| Mean maximum blocking time | 210.8559 ms | 2.1574 ms |
+| Mean P95 blocking time | 210.8559 ms | 2.1574 ms |
+| Average database write time | 99.4816 ms | 45.5044 ms |
+| Failed writes | 0 | 0 |
+| Dropped snapshots | 0 | 0 |
+| Missed deadlines | 0 | 0 |
+
+**Performance Improvement**
+
+- Main thread blocking time reduction: 98.93%.
+- Main thread blocking time improvement: approximately 93.10x.
+- Successful database write rate: 100%.
+
+The asynchronous architecture separates database operations from the monitoring thread. This significantly reduces monitoring-thread blocking while preserving data persistence reliability under the tested conditions.
+
+Raw benchmark results are available in `benchmarks/database_benchmark_results.csv`.
+
+### Known Limitations
+
+- Long-duration stability testing has not yet been performed.
+- Automatic retry and reconnection handling require further testing and improvement.
+- Historical queries do not yet support pagination or aggregation.
+- Database retention policies have not yet been implemented.
+- Repeated process samples may be stored across snapshots.
+- Detailed network-interface history is not yet stored.
+- Benchmark results are specific to the tested environment.
+- P95 values use the nearest-rank method with a small sample size.
+
+### Phase 3 Completion
+
+The database layer is ready for integration with the desktop GUI in Phase 4.

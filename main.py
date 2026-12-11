@@ -2,7 +2,7 @@ import psutil
 import platform
 import os
 from datetime import datetime
-
+from config.settings import settings
 
 def bytes_to_gb(value):
     return round(value / (1024 ** 3), 2)
@@ -76,7 +76,7 @@ def show_network_info():
 def main():
     print("=" * 50)
     print("SYSTEM PERFORMANCE MONITOR")
-    print("Version: 0.1.0")
+    print(f"Version: {settings.APP_VERSION}")
     print("=" * 50)
 
     show_system_info()
