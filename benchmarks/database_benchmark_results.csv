@@ -1,0 +1,7 @@
+mode,run,duration_seconds,monitoring_samples,attempted_writes,successful_writes,failed_writes,dropped_snapshots,pending_snapshots,average_collection_ms,average_blocking_ms,maximum_blocking_ms,p95_blocking_ms,average_database_write_ms,missed_deadlines,writer_stopped,valid
+synchronous,1,60,60,12,12,0,0,0,14.7962,247.1274,348.769,348.769,247.1243,0,True,True
+asynchronous,1,60,60,12,12,0,0,0,15.2322,1.0727,1.9965,1.9965,15.9388,0,True,True
+asynchronous,2,60,60,12,12,0,0,0,12.7472,1.0472,2.1549,2.1549,17.3451,0,True,True
+synchronous,2,60,60,12,12,0,0,0,15.3622,19.9373,54.5143,54.5143,19.9357,0,True,True
+synchronous,3,60,60,12,12,0,0,0,15.1343,31.3862,229.2844,229.2844,31.3847,0,True,True
+asynchronous,3,60,60,12,12,0,0,0,14.5997,1.0858,2.3208,2.3208,103.2294,0,True,True
