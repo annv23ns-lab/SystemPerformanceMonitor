@@ -1,4 +1,3 @@
-
 from PySide6.QtCore import Slot, QTimer
 
 from PySide6.QtWidgets import (
@@ -14,6 +13,7 @@ from PySide6.QtWidgets import (
 from config.settings import settings
 
 from ui.widgets.sidebar import Sidebar
+from ui.widgets.chart_history import ChartHistory
 
 from ui.pages.placeholder_page import PlaceholderPage
 from ui.pages.overview_page import OverviewPage
@@ -48,6 +48,7 @@ class MainWindow(QMainWindow):
 
         super().__init__()
 
+        self.chart_history = ChartHistory(settings.CHART_MAX_POINTS)
         self.latest_snapshot = None
         self.latest_database_statistics = {}
 
@@ -197,6 +198,7 @@ class MainWindow(QMainWindow):
         if not 0 <= index < self.stacked_widget.count():
             return
 
+        previous_index = self.stacked_widget.currentIndex()
         self.stacked_widget.setCurrentIndex(index)
 
         self.sidebar.buttons[index].setChecked(True)
@@ -212,6 +214,10 @@ class MainWindow(QMainWindow):
         if index == 6:
 
             self.history_page.ensure_systems_loaded()
+
+        if (index != previous_index
+                and self.latest_snapshot is not None):
+            self.refresh_active_page(restore_history=True)
 
     def setup_status_bar(self):
 
@@ -277,35 +283,42 @@ class MainWindow(QMainWindow):
 
         self.latest_snapshot = snapshot
 
-        errors = []
+        try:
+            self.chart_history.append(snapshot)
+        except Exception as error:
+            self.report_display_error(f"Chart history: {error}")
+            return
 
-        for page_name, page in self.realtime_pages:
+        self.refresh_active_page()
 
+    def refresh_active_page(self, restore_history=False):
+        """Update only the selected realtime dashboard."""
+        index = self.stacked_widget.currentIndex()
+        self._display_error = False
+
+        if 0 <= index < len(self.realtime_pages):
+            page_name, page = self.realtime_pages[index]
             try:
-
-                page.update_snapshot(snapshot)
-
-            except Exception as error:
-
-                errors.append(
-                    f"{page_name}: {error}"
+                previous_core_count = (
+                    len(self.cpu_page.core_charts) if index == 1 else None
                 )
+                page.update_snapshot(self.latest_snapshot)
+                cores_changed = (
+                    index == 1
+                    and previous_core_count != len(self.cpu_page.core_charts)
+                )
+                if restore_history or cores_changed:
+                    self.chart_history.restore(page_name, page)
+            except Exception as error:
+                self.report_display_error(f"{page_name}: {error}")
+                return
 
-        self._display_error = bool(errors)
+        self.update_status_bar()
 
-        if errors:
-
-            self.overview_page.set_monitoring_status(
-                "Display error", "error"
-            )
-
-            self.on_monitoring_error(
-                " | ".join(errors)
-            )
-
-        else:
-
-            self.update_status_bar()
+    def report_display_error(self, message):
+        self._display_error = True
+        self.overview_page.set_monitoring_status("Display error", "error")
+        self.on_monitoring_error(message)
 
     def update_status_bar(self):
 

@@ -5,7 +5,6 @@ from PySide6.QtWidgets import (
     QFrame,
     QVBoxLayout,
     QHBoxLayout,
-    QGridLayout,
     QScrollArea,
 )
 
@@ -13,6 +12,7 @@ from ui.widgets.metric_card import MetricCard
 from ui.widgets.realtime_chart import RealtimeChart
 from ui.widgets.status_indicator import StatusIndicator
 from ui.widgets.database_status_card import DatabaseStatusCard
+from ui.widgets.responsive_metric_grid import ResponsiveMetricGrid
 
 
 class OverviewPage(QWidget):
@@ -46,7 +46,7 @@ class OverviewPage(QWidget):
             0, 0, 8, 0
         )
 
-        content_layout.setSpacing(16)
+        content_layout.setSpacing(12)
 
         self.setup_metric_cards(content_layout)
         self.setup_chart(content_layout)
@@ -61,9 +61,7 @@ class OverviewPage(QWidget):
         layout.addWidget(scroll_area)
 
     def setup_metric_cards(self, layout):
-
-        cards = QGridLayout()
-        cards.setSpacing(16)
+        """Create responsive resource metric cards."""
 
         self.cpu_card = MetricCard(
             title="CPU Usage",
@@ -94,17 +92,25 @@ class OverviewPage(QWidget):
             show_progress=False
         )
 
-        cards.addWidget(self.cpu_card, 0, 0)
-        cards.addWidget(self.memory_card, 0, 1)
-        cards.addWidget(self.disk_card, 1, 0)
-        cards.addWidget(self.network_card, 1, 1)
+        # Responsive metric layout:
+        # 4 columns on wide windows
+        # 2 columns on narrow windows
 
-        cards.setColumnStretch(0, 1)
-        cards.setColumnStretch(1, 1)
+        self.metric_grid = ResponsiveMetricGrid(
+            cards=[
+                self.cpu_card,
+                self.memory_card,
+                self.disk_card,
+                self.network_card,
+            ],
+            breakpoint=900,
+            spacing=12
+        )
 
-        layout.addLayout(cards)
+        layout.addWidget(self.metric_grid)
 
     def setup_chart(self, layout):
+        """Create realtime CPU and memory chart."""
 
         self.chart = RealtimeChart(
             title="CPU and Memory Usage",
@@ -124,6 +130,7 @@ class OverviewPage(QWidget):
         layout.addWidget(self.chart)
 
     def setup_system_information(self, layout):
+        """Create system information panel."""
 
         card = QFrame()
 
@@ -157,17 +164,25 @@ class OverviewPage(QWidget):
             row = QHBoxLayout()
 
             label = QLabel(label_text)
-            label.setObjectName("systemInfoLabel")
+
+            label.setObjectName(
+                "systemInfoLabel"
+            )
 
             value = QLabel("--")
-            value.setObjectName("systemInfoValue")
+
+            value.setObjectName(
+                "systemInfoValue"
+            )
 
             value.setWordWrap(True)
 
             self.system_labels[key] = value
 
             row.addWidget(label)
+
             row.addStretch()
+
             row.addWidget(value)
 
             card_layout.addLayout(row)
@@ -175,15 +190,18 @@ class OverviewPage(QWidget):
         layout.addWidget(card)
 
     def setup_status_indicators(self, layout):
+        """Create monitoring and database status indicators."""
 
         status_layout = QHBoxLayout()
 
         self.monitoring_status = StatusIndicator(
-            "Monitoring: Idle", "idle"
+            "Monitoring: Idle",
+            "idle"
         )
 
         self.database_status = StatusIndicator(
-            "Database: Idle", "idle"
+            "Database: Idle",
+            "idle"
         )
 
         status_layout.addWidget(
@@ -197,6 +215,7 @@ class OverviewPage(QWidget):
         layout.addLayout(status_layout)
 
     def setup_database_information(self, layout):
+        """Create database persistence statistics panel."""
 
         self.database_card = DatabaseStatusCard()
 
@@ -206,11 +225,16 @@ class OverviewPage(QWidget):
 
     @staticmethod
     def format_bytes(value):
+        """Convert bytes to human-readable binary units."""
 
         value = float(value)
 
         for unit in (
-            "B", "KiB", "MiB", "GiB", "TiB"
+            "B",
+            "KiB",
+            "MiB",
+            "GiB",
+            "TiB"
         ):
 
             if value < 1024 or unit == "TiB":
@@ -221,11 +245,14 @@ class OverviewPage(QWidget):
 
     @staticmethod
     def format_uptime(seconds):
+        """Format system uptime."""
 
         seconds = max(0, int(seconds))
 
         days, seconds = divmod(seconds, 86400)
+
         hours, seconds = divmod(seconds, 3600)
+
         minutes, seconds = divmod(seconds, 60)
 
         return (
@@ -237,12 +264,18 @@ class OverviewPage(QWidget):
         """Update realtime monitoring metrics."""
 
         system = snapshot["system"]
+
         cpu = snapshot["cpu"]
+
         memory = snapshot["memory"]
+
         disk = snapshot["disk"]
+
         network = snapshot["network"]
 
-        # CPU
+        # ==========================================
+        # CPU Usage
+        # ==========================================
 
         cpu_usage = cpu["usage_percent"]
 
@@ -255,7 +288,9 @@ class OverviewPage(QWidget):
             progress=cpu_usage
         )
 
-        # Memory
+        # ==========================================
+        # Memory Usage
+        # ==========================================
 
         ram = memory["ram"]
 
@@ -270,7 +305,9 @@ class OverviewPage(QWidget):
             progress=ram_usage
         )
 
-        # Disk
+        # ==========================================
+        # Disk Usage
+        # ==========================================
 
         partitions = disk["partitions"]
 
@@ -298,11 +335,14 @@ class OverviewPage(QWidget):
                 progress=0
             )
 
-        # Network
+        # ==========================================
+        # Network Speed
+        # ==========================================
 
         network_io = network["io"]
 
         download = network_io["download_speed"]
+
         upload = network_io["upload_speed"]
 
         self.network_card.update_metric(
@@ -313,17 +353,23 @@ class OverviewPage(QWidget):
             )
         )
 
-        # Realtime charts
+        # ==========================================
+        # Realtime Charts
+        # ==========================================
 
         self.chart.append_data(
-            "CPU", cpu_usage
+            "CPU",
+            cpu_usage
         )
 
         self.chart.append_data(
-            "Memory", ram_usage
+            "Memory",
+            ram_usage
         )
 
-        # System information
+        # ==========================================
+        # System Information
+        # ==========================================
 
         self.system_labels["hostname"].setText(
             str(system["hostname"])
@@ -343,7 +389,9 @@ class OverviewPage(QWidget):
         )
 
         self.system_labels["memory"].setText(
-            self.format_bytes(ram["total"])
+            self.format_bytes(
+                ram["total"]
+            )
         )
 
         self.system_labels["uptime"].setText(
@@ -353,8 +401,11 @@ class OverviewPage(QWidget):
         )
 
     def set_monitoring_status(
-        self, text, state="idle"
+        self,
+        text,
+        state="idle"
     ):
+        """Update monitoring service status."""
 
         self.monitoring_status.set_status(
             f"Monitoring: {text}",
@@ -362,8 +413,11 @@ class OverviewPage(QWidget):
         )
 
     def set_database_status(
-        self, text, state="idle"
+        self,
+        text,
+        state="idle"
     ):
+        """Update database writer status."""
 
         self.database_status.set_status(
             f"Database: {text}",
@@ -371,10 +425,12 @@ class OverviewPage(QWidget):
         )
 
         self.database_card.set_status(
-            text, state
+            text,
+            state
         )
 
     def update_database_statistics(self, stats):
+        """Update database persistence statistics."""
 
         self.database_card.update_statistics(
             stats

@@ -1,16 +1,15 @@
-
 from PySide6.QtWidgets import (
     QWidget,
     QLabel,
     QFrame,
     QVBoxLayout,
     QHBoxLayout,
-    QGridLayout,
     QScrollArea,
     QProgressBar,
 )
 
 from ui.widgets.metric_card import MetricCard
+from ui.widgets.responsive_metric_grid import ResponsiveMetricGrid
 from ui.widgets.realtime_chart import RealtimeChart
 
 
@@ -38,7 +37,7 @@ class DiskPage(QWidget):
 
         content_layout = QVBoxLayout(content)
         content_layout.setContentsMargins(0, 0, 8, 0)
-        content_layout.setSpacing(16)
+        content_layout.setSpacing(12)
 
         self.setup_metric_cards(content_layout)
         self.setup_partitions(content_layout)
@@ -51,9 +50,6 @@ class DiskPage(QWidget):
         layout.addWidget(scroll_area)
 
     def setup_metric_cards(self, layout):
-
-        cards = QGridLayout()
-        cards.setSpacing(16)
 
         self.capacity_card = MetricCard(
             title="Total Capacity",
@@ -86,15 +82,18 @@ class DiskPage(QWidget):
             show_progress=False
         )
 
-        cards.addWidget(self.capacity_card, 0, 0)
-        cards.addWidget(self.usage_card, 0, 1)
-        cards.addWidget(self.read_card, 1, 0)
-        cards.addWidget(self.write_card, 1, 1)
+        self.metric_grid = ResponsiveMetricGrid(
+            cards=[
+                self.capacity_card,
+                self.usage_card,
+                self.read_card,
+                self.write_card,
+            ],
+            breakpoint=900,
+            spacing=12,
+        )
 
-        cards.setColumnStretch(0, 1)
-        cards.setColumnStretch(1, 1)
-
-        layout.addLayout(cards)
+        layout.addWidget(self.metric_grid)
 
     def setup_partitions(self, layout):
 

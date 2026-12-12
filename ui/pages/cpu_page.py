@@ -1,4 +1,3 @@
-
 from PySide6.QtWidgets import (
     QWidget,
     QLabel,
@@ -10,6 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 from ui.widgets.metric_card import MetricCard
+from ui.widgets.responsive_metric_grid import ResponsiveMetricGrid
 from ui.widgets.realtime_chart import RealtimeChart
 from ui.widgets.core_usage_chart import CoreUsageChart
 
@@ -49,7 +49,7 @@ class CPUPage(QWidget):
             0, 0, 8, 0
         )
 
-        content_layout.setSpacing(16)
+        content_layout.setSpacing(12)
 
         self.setup_metric_cards(
             content_layout
@@ -74,10 +74,6 @@ class CPUPage(QWidget):
         layout.addWidget(scroll_area)
 
     def setup_metric_cards(self, layout):
-
-        cards = QGridLayout()
-
-        cards.setSpacing(16)
 
         self.usage_card = MetricCard(
             title="CPU Usage",
@@ -108,26 +104,18 @@ class CPUPage(QWidget):
             show_progress=False
         )
 
-        cards.addWidget(
-            self.usage_card, 0, 0
+        self.metric_grid = ResponsiveMetricGrid(
+            cards=[
+                self.usage_card,
+                self.frequency_card,
+                self.physical_card,
+                self.logical_card,
+            ],
+            breakpoint=900,
+            spacing=12,
         )
 
-        cards.addWidget(
-            self.frequency_card, 0, 1
-        )
-
-        cards.addWidget(
-            self.physical_card, 1, 0
-        )
-
-        cards.addWidget(
-            self.logical_card, 1, 1
-        )
-
-        cards.setColumnStretch(0, 1)
-        cards.setColumnStretch(1, 1)
-
-        layout.addLayout(cards)
+        layout.addWidget(self.metric_grid)
 
     def setup_total_chart(self, layout):
 

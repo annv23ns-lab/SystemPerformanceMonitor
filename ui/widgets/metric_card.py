@@ -24,7 +24,7 @@ class MetricCard(QFrame):
         self.setObjectName("metricCard")
         self.accent_color = accent_color
 
-        self.setMinimumHeight(145)
+        self.setMinimumHeight(105)
 
         self.setup_ui(
             title,
@@ -44,10 +44,10 @@ class MetricCard(QFrame):
         layout = QVBoxLayout(self)
 
         layout.setContentsMargins(
-            18, 16, 18, 16
+            14, 12, 14, 12
         )
 
-        layout.setSpacing(10)
+        layout.setSpacing(6)
 
         self.title_label = QLabel(title)
 

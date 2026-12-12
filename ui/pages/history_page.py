@@ -1,4 +1,3 @@
-
 import math
 
 from collections import defaultdict
@@ -29,6 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from ui.widgets.metric_card import MetricCard
+from ui.widgets.responsive_metric_grid import ResponsiveMetricGrid
 from ui.widgets.historical_chart import HistoricalChart
 from ui.widgets.status_indicator import StatusIndicator
 
@@ -66,7 +66,7 @@ class HistoryPage(QWidget):
 
         content_layout = QVBoxLayout(content)
         content_layout.setContentsMargins(0, 0, 8, 0)
-        content_layout.setSpacing(16)
+        content_layout.setSpacing(12)
 
         self.setup_filters(content_layout)
         self.setup_metric_cards(content_layout)
@@ -225,9 +225,6 @@ class HistoryPage(QWidget):
 
     def setup_metric_cards(self, layout):
 
-        cards = QGridLayout()
-        cards.setSpacing(16)
-
         self.snapshot_card = MetricCard(
             title="Total Snapshots",
             accent_color="#60A5FA",
@@ -253,15 +250,18 @@ class HistoryPage(QWidget):
             show_progress=False
         )
 
-        cards.addWidget(self.snapshot_card, 0, 0)
-        cards.addWidget(self.cpu_card, 0, 1)
-        cards.addWidget(self.memory_card, 1, 0)
-        cards.addWidget(self.peak_cpu_card, 1, 1)
+        self.metric_grid = ResponsiveMetricGrid(
+            cards=[
+                self.snapshot_card,
+                self.cpu_card,
+                self.memory_card,
+                self.peak_cpu_card,
+            ],
+            breakpoint=900,
+            spacing=12,
+        )
 
-        cards.setColumnStretch(0, 1)
-        cards.setColumnStretch(1, 1)
-
-        layout.addLayout(cards)
+        layout.addWidget(self.metric_grid)
 
     def setup_charts(self, layout):
 

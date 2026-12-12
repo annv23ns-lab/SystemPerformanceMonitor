@@ -1,5 +1,6 @@
 
 from collections import deque
+import math
 
 import numpy as np
 import pyqtgraph as pg
@@ -13,7 +14,7 @@ from PySide6.QtWidgets import (
 
 
 class CoreUsageChart(QFrame):
-    """Compact chart for a logical CPU processor."""
+    """Optimized chart for a logical CPU processor."""
 
     def __init__(
         self,
@@ -23,6 +24,11 @@ class CoreUsageChart(QFrame):
     ):
         super().__init__(parent)
 
+        if max_points < 2:
+            raise ValueError(
+                "max_points must be at least 2"
+            )
+
         self.setObjectName("coreChartCard")
 
         self.core_index = core_index
@@ -30,6 +36,13 @@ class CoreUsageChart(QFrame):
 
         self.values = deque(
             maxlen=max_points
+        )
+
+        # Cache X-axis coordinates.
+        self.x_values = np.arange(
+            -(max_points - 1),
+            1,
+            dtype=float
         )
 
         self.setup_ui()
@@ -99,15 +112,16 @@ class CoreUsageChart(QFrame):
             padding=0
         )
 
+        # Lightweight line rendering.
+        # Area fill and antialiasing are disabled.
+
         self.curve = self.plot_widget.plot(
             pen=pg.mkPen(
                 "#60A5FA",
-                width=1.5
+                width=1
             ),
-            fillLevel=0,
-            brush=pg.mkBrush(
-                96, 165, 250, 30
-            )
+            antialias=False,
+            connect="finite"
         )
 
         layout.addWidget(
@@ -116,26 +130,47 @@ class CoreUsageChart(QFrame):
 
     def update_usage(self, usage):
 
-        usage = max(
-            0.0,
-            min(100.0, float(usage))
-        )
+        usage = float(usage)
+
+        if math.isfinite(usage):
+
+            usage = max(
+                0.0,
+                min(100.0, usage)
+            )
+
+            text = f"{usage:.1f}%"
+
+        else:
+
+            usage = math.nan
+            text = "N/A"
 
         self.values.append(usage)
 
-        self.value_label.setText(
-            f"{usage:.1f}%"
-        )
+        # Avoid unnecessary QLabel updates.
+        if self.value_label.text() != text:
+
+            self.value_label.setText(text)
+
+        self.refresh_chart()
+
+    def refresh_chart(self):
+        """Render the current core history."""
 
         y_values = np.asarray(
             self.values,
             dtype=float
         )
 
-        x_values = np.arange(
-            -len(y_values) + 1,
-            1
-        )
+        if y_values.size == 0:
+
+            self.curve.setData([], [])
+            return
+
+        x_values = self.x_values[
+            -y_values.size:
+        ]
 
         self.curve.setData(
             x_values,

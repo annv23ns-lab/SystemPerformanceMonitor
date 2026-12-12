@@ -1,4 +1,3 @@
-
 import time
 from copy import deepcopy
 
@@ -41,7 +40,13 @@ class MonitoringController(QThread):
 
         self.database_statistics.emit(stats)
 
-        if stats["last_error"]:
+        if stats.get("is_retrying"):
+
+            self.database_status_changed.emit(
+                "Retrying connection", "warning"
+            )
+
+        elif stats["last_error"]:
 
             self.database_status_changed.emit(
                 "Write error", "error"
@@ -272,7 +277,8 @@ class MonitoringController(QThread):
 
                 try:
 
-                    while not writer.stop(timeout=1):
+                    deadline = time.monotonic() + 15
+                    while not writer.stop(timeout=min(1, max(0, deadline - time.monotonic()))):
 
                         stats = writer.get_statistics()
 
@@ -291,6 +297,9 @@ class MonitoringController(QThread):
                         self.database_status_changed.emit(
                             "Flushing queue", "warning"
                         )
+
+                        if time.monotonic() >= deadline:
+                            break
 
                     stats = (
                         self.publish_database_statistics(
@@ -342,6 +351,13 @@ class MonitoringController(QThread):
                         stats["is_running"]
                     )
 
+                    print("In-flight Snapshots:", stats["in_flight_snapshots"])
+                    print("Retry Attempts:", stats["retry_attempts"])
+                    print("Recovered Snapshots:", stats["recovered_snapshots"])
+                    if stats["is_running"]:
+                        print("WARNING: Shutdown deadline reached; pending/in-flight outcomes unresolved")
+                        self.database_status_changed.emit("Shutdown timeout", "error")
+                        self.error_occurred.emit("Database shutdown timeout; pending/in-flight outcomes unresolved")
                     print("=" * 60)
 
                 except Exception as error:

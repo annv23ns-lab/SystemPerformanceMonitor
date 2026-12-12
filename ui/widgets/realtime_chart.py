@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 
 
 class RealtimeChart(QFrame):
-    """Reusable realtime chart widget."""
+    """Optimized reusable realtime chart widget."""
 
     def __init__(
         self,
@@ -36,18 +36,20 @@ class RealtimeChart(QFrame):
         self.series = {}
         self.curves = {}
 
+        # Preallocate X-axis coordinates.
+        self.x_values = np.arange(
+            -(max_points - 1),
+            1,
+            dtype=float
+        )
+
         self.setup_ui(
             title,
             y_range,
             unit
         )
 
-    def setup_ui(
-        self,
-        title,
-        y_range,
-        unit
-    ):
+    def setup_ui(self, title, y_range, unit):
 
         layout = QVBoxLayout(self)
 
@@ -58,19 +60,13 @@ class RealtimeChart(QFrame):
         layout.setSpacing(12)
 
         title_label = QLabel(title)
-
-        title_label.setObjectName(
-            "chartTitle"
-        )
+        title_label.setObjectName("chartTitle")
 
         layout.addWidget(title_label)
 
         self.plot_widget = pg.PlotWidget()
 
-        self.plot_widget.setBackground(
-            "#162235"
-        )
-
+        self.plot_widget.setBackground("#162235")
         self.plot_widget.setMinimumHeight(220)
 
         self.plot_widget.showGrid(
@@ -117,7 +113,9 @@ class RealtimeChart(QFrame):
             axis = self.plot_widget.getAxis(
                 axis_name
             )
+
             axis.enableAutoSIPrefix(False)
+
             axis.setPen(
                 pg.mkPen("#334155")
             )
@@ -144,19 +142,18 @@ class RealtimeChart(QFrame):
             maxlen=self.max_points
         )
 
-        self.curves[name] = (
-            self.plot_widget.plot(
-                name=name,
-                pen=pg.mkPen(
-                    color=color,
-                    width=2
-                ),
-                antialias=True
-            )
+        self.curves[name] = self.plot_widget.plot(
+            name=name,
+            pen=pg.mkPen(
+                color=color,
+                width=1
+            ),
+            antialias=False,
+            connect="finite"
         )
 
     def append_data(self, name, value):
-        """Append a new value to a series."""
+        """Append one sample to a series."""
 
         if name not in self.series:
 
@@ -171,16 +168,21 @@ class RealtimeChart(QFrame):
         self.refresh_series(name)
 
     def refresh_series(self, name):
+        """Render a series using cached X coordinates."""
 
         values = np.asarray(
             self.series[name],
             dtype=float
         )
 
-        x_values = np.arange(
-            -len(values) + 1,
-            1
-        )
+        if values.size == 0:
+
+            self.curves[name].setData([], [])
+            return
+
+        x_values = self.x_values[
+            -values.size:
+        ]
 
         self.curves[name].setData(
             x_values,

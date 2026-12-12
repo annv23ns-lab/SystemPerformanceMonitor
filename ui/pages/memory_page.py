@@ -1,16 +1,15 @@
-
 from PySide6.QtWidgets import (
     QWidget,
     QLabel,
     QFrame,
     QVBoxLayout,
     QHBoxLayout,
-    QGridLayout,
     QScrollArea,
     QProgressBar,
 )
 
 from ui.widgets.metric_card import MetricCard
+from ui.widgets.responsive_metric_grid import ResponsiveMetricGrid
 from ui.widgets.realtime_chart import RealtimeChart
 
 
@@ -45,7 +44,7 @@ class MemoryPage(QWidget):
             0, 0, 8, 0
         )
 
-        content_layout.setSpacing(16)
+        content_layout.setSpacing(12)
 
         self.setup_metric_cards(content_layout)
         self.setup_memory_composition(content_layout)
@@ -59,9 +58,6 @@ class MemoryPage(QWidget):
         layout.addWidget(scroll_area)
 
     def setup_metric_cards(self, layout):
-
-        cards = QGridLayout()
-        cards.setSpacing(16)
 
         self.ram_card = MetricCard(
             title="RAM Usage",
@@ -93,15 +89,18 @@ class MemoryPage(QWidget):
             accent_color="#C084FC"
         )
 
-        cards.addWidget(self.ram_card, 0, 0)
-        cards.addWidget(self.available_card, 0, 1)
-        cards.addWidget(self.total_card, 1, 0)
-        cards.addWidget(self.swap_card, 1, 1)
+        self.metric_grid = ResponsiveMetricGrid(
+            cards=[
+                self.ram_card,
+                self.available_card,
+                self.total_card,
+                self.swap_card,
+            ],
+            breakpoint=900,
+            spacing=12,
+        )
 
-        cards.setColumnStretch(0, 1)
-        cards.setColumnStretch(1, 1)
-
-        layout.addLayout(cards)
+        layout.addWidget(self.metric_grid)
 
     def setup_memory_composition(self, layout):
 

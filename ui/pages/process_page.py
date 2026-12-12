@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from PySide6.QtCore import Slot
@@ -9,7 +8,6 @@ from PySide6.QtWidgets import (
     QFrame,
     QVBoxLayout,
     QHBoxLayout,
-    QGridLayout,
     QScrollArea,
     QLineEdit,
     QComboBox,
@@ -18,6 +16,7 @@ from PySide6.QtWidgets import (
 from config.settings import settings
 
 from ui.widgets.metric_card import MetricCard
+from ui.widgets.responsive_metric_grid import ResponsiveMetricGrid
 from ui.widgets.process_table import ProcessTable
 from ui.widgets.status_indicator import StatusIndicator
 
@@ -55,7 +54,7 @@ class ProcessPage(QWidget):
             0, 0, 8, 0
         )
 
-        content_layout.setSpacing(16)
+        content_layout.setSpacing(12)
 
         self.setup_metric_cards(content_layout)
         self.setup_process_table(content_layout)
@@ -68,9 +67,6 @@ class ProcessPage(QWidget):
         layout.addWidget(scroll_area)
 
     def setup_metric_cards(self, layout):
-
-        cards = QGridLayout()
-        cards.setSpacing(16)
 
         self.total_card = MetricCard(
             title="Total Processes",
@@ -104,15 +100,18 @@ class ProcessPage(QWidget):
             show_progress=False
         )
 
-        cards.addWidget(self.total_card, 0, 0)
-        cards.addWidget(self.collected_card, 0, 1)
-        cards.addWidget(self.collection_card, 1, 0)
-        cards.addWidget(self.interval_card, 1, 1)
+        self.metric_grid = ResponsiveMetricGrid(
+            cards=[
+                self.total_card,
+                self.collected_card,
+                self.collection_card,
+                self.interval_card,
+            ],
+            breakpoint=900,
+            spacing=12,
+        )
 
-        cards.setColumnStretch(0, 1)
-        cards.setColumnStretch(1, 1)
-
-        layout.addLayout(cards)
+        layout.addWidget(self.metric_grid)
 
     def setup_process_table(self, layout):
 

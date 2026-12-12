@@ -126,7 +126,7 @@ QLabel#metricTitle {
 
 QLabel#metricValue {
     color: #60A5FA;
-    font-size: 30px;
+    font-size: 26px;
     font-weight: bold;
 }
 
