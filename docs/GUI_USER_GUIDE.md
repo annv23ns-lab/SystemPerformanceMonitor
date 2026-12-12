@@ -1,0 +1,40 @@
+# Desktop user guide
+
+## Start
+
+Activate the project virtual environment, ensure the configured MySQL server is running and run `python -m ui.app` from the repository root. See the [README](../README.md) for setup. On Windows, `Get-Service -Name MySQL84` checks the tested service name.
+
+## Navigate
+
+| Page | Usage |
+|---|---|
+| Overview | View overall resource metrics, system information, charts and persistence status. |
+| CPU | View aggregate utilization, frequency, core counts and per-core charts. |
+| Memory | View RAM and swap usage, capacity and composition. |
+| Disk | Inspect partition utilization and read/write throughput. |
+| Network | Inspect interface details and upload/download throughput. |
+| Processes | Select All Processes, Top CPU or Top Memory. Search by process name or PID; click column headers to sort. This is a monitoring view, not a process termination tool. |
+| History | Select a system and time range, then load historical metrics. |
+| Alerts / Settings | Placeholders for future development. |
+
+## History workflow
+
+Select the monitored system, reload the systems list if necessary, choose Last Hour, Last 24 Hours, Last 7 Days or Custom, and click Load. Custom start must precede end and the range must not exceed seven days. Inputs and charts use local time; stored timestamps use UTC. Empty results indicate no matching records, not necessarily a connection failure. Query errors are displayed in the page.
+
+## Database persistence
+
+Overview reports successful, failed, pending and dropped snapshots, plus submitted count, last snapshot ID, write times, writer running state, in-flight work, retry attempts, recovered snapshots and last error. Pending counts waiting queue entries; in-flight is separate. A retrying state means a connection acquisition failed and the writer is attempting recovery. Monitoring can continue independently.
+
+When MySQL is unavailable, restore its service and verify the application's status. Do not assume all samples are durable while queued. If the queue fills or retry/shutdown limits expire, data may be lost and counters should reflect it.
+
+## Close
+
+Use the normal window close button. During shutdown the UI may show Stopping and Flushing queue while workers finish. The application then exits and prints a database writer summary in the launching terminal. Avoid force termination unless necessary, as unpersisted RAM queue contents may be lost.
+
+## Troubleshooting
+
+- Dependencies: `python -m pip check`.
+- Database: verify server service, host/port and local `.env` settings; never share passwords in logs.
+- History: confirm the system and time window; `python test_historical.py` is a separate diagnostic after collecting data.
+- GUI tests: `python -m pytest -m gui -v`.
+- Benchmark runs: close unnecessary applications and avoid interacting with the test window.

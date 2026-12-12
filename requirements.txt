@@ -1,4 +1,4 @@
-﻿colorama==0.4.6
+colorama==0.4.6
 coverage==7.18.0
 iniconfig==2.3.1
 mysql-connector-python==26.10.0
@@ -16,7 +16,9 @@ PySide6_Pdf==6.12.1.140
 PySide6_WebEngine==6.12.1.140
 pytest==9.2.0
 pytest-cov==7.1.0
+pytest-qt==4.5.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 shiboken6==6.12.1
+typing_extensions==4.16.0
 tzdata==2026.6

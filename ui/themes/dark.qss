@@ -1,0 +1,463 @@
+
+/* Global */
+
+QWidget {
+    background-color: #0B1220;
+    color: #E2E8F0;
+    font-family: "Segoe UI";
+    font-size: 13px;
+}
+
+QMainWindow {
+    background-color: #0B1220;
+}
+
+QLabel {
+    background-color: transparent;
+}
+
+/* Sidebar */
+
+QWidget#sidebar {
+    background-color: #111B2D;
+    border-right: 1px solid #263449;
+}
+
+QLabel#sidebarLogo {
+    color: #60A5FA;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+QLabel#sidebarSubtitle {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+QLabel#sidebarSection {
+    color: #94A3B8;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 8px 4px;
+}
+
+QLabel#sidebarVersion {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+/* Navigation */
+
+QPushButton#navButton {
+    background-color: transparent;
+    color: #94A3B8;
+    border: none;
+    border-radius: 8px;
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 14px;
+}
+
+QPushButton#navButton:hover {
+    background-color: #1E293B;
+    color: #E2E8F0;
+}
+
+QPushButton#navButton:checked {
+    background-color: #203B60;
+    color: #60A5FA;
+    font-weight: bold;
+}
+
+/* Page Header */
+
+QLabel#headerTitle {
+    color: #E2E8F0;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+QLabel#headerSubtitle {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+QFrame#headerDivider {
+    background-color: #263449;
+}
+
+/* Placeholder */
+
+QFrame#placeholderCard {
+    background-color: #162235;
+    border: 1px solid #263449;
+    border-radius: 12px;
+}
+
+QLabel#pageTitle {
+    color: #60A5FA;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+QLabel#pageDescription {
+    color: #94A3B8;
+    font-size: 15px;
+}
+
+QLabel#developmentLabel {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+/* Metric Card */
+
+QFrame#metricCard {
+    background-color: #162235;
+    border: 1px solid #263449;
+    border-radius: 12px;
+}
+
+QLabel#metricTitle {
+    color: #94A3B8;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+QLabel#metricValue {
+    color: #60A5FA;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+QLabel#metricSubtitle {
+    color: #94A3B8;
+    font-size: 12px;
+}
+
+/* Progress Bar */
+
+QProgressBar {
+    background-color: #334155;
+    border: none;
+    border-radius: 4px;
+    min-height: 8px;
+    max-height: 8px;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background-color: #60A5FA;
+    border-radius: 4px;
+}
+
+/* Chart */
+
+QFrame#chartCard {
+    background-color: #162235;
+    border: 1px solid #263449;
+    border-radius: 12px;
+}
+
+QLabel#chartTitle {
+    color: #E2E8F0;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Status Bar */
+
+QStatusBar {
+    background-color: #162235;
+    color: #94A3B8;
+    border-top: 1px solid #334155;
+}
+
+QLabel#statusVersion {
+    color: #94A3B8;
+    padding-right: 12px;
+}
+
+/* Standard Buttons */
+
+QPushButton {
+    background-color: #1E293B;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 8px 16px;
+}
+
+QPushButton:hover {
+    background-color: #334155;
+}
+
+QPushButton:pressed {
+    background-color: #203B60;
+}
+
+QPushButton:disabled {
+    color: #64748B;
+}
+
+/* Input Widgets */
+
+QLineEdit,
+QComboBox,
+QSpinBox,
+QDateTimeEdit {
+    background-color: #162235;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 8px;
+}
+
+/* Tables */
+
+QTableWidget,
+QTableView {
+    background-color: #162235;
+    alternate-background-color: #111B2D;
+    color: #E2E8F0;
+    gridline-color: #263449;
+    border: 1px solid #263449;
+    selection-background-color: #203B60;
+}
+
+QHeaderView::section {
+    background-color: #1E293B;
+    color: #94A3B8;
+    border: none;
+    padding: 10px;
+    font-weight: bold;
+}
+
+/* Scrollbar */
+
+QScrollBar:vertical {
+    background-color: #0B1220;
+    width: 10px;
+    margin: 0px;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #334155;
+    border-radius: 5px;
+    min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #475569;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+/* System Information Card */
+
+QFrame#systemInfoCard {
+    background-color: #162235;
+    border: 1px solid #263449;
+    border-radius: 12px;
+}
+
+QLabel#sectionTitle {
+    color: #E2E8F0;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+QLabel#systemInfoLabel {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+QLabel#systemInfoValue {
+    color: #E2E8F0;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+QScrollArea {
+    background-color: transparent;
+    border: none;
+}
+/* Logical Processor Chart */
+
+QFrame#coreChartCard {
+    background-color: #162235;
+    border: 1px solid #263449;
+    border-radius: 8px;
+}
+
+QLabel#coreChartTitle {
+    color: #94A3B8;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QLabel#coreChartValue {
+    color: #60A5FA;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Physical Memory Composition */
+
+QProgressBar#memoryComposition {
+    background-color: #4ADE80;
+    border: none;
+    border-radius: 6px;
+    min-height: 26px;
+    max-height: 26px;
+}
+
+QProgressBar#memoryComposition::chunk {
+    background-color: #FBBF24;
+    border-radius: 6px;
+}
+
+QLabel#memoryUsedLabel {
+    color: #FBBF24;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#memoryAvailableLabel {
+    color: #4ADE80;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Disk Partition Card */
+
+QFrame#partitionCard {
+    background-color: #111B2D;
+    border: 1px solid #263449;
+    border-radius: 8px;
+}
+
+QLabel#partitionTitle {
+    color: #E2E8F0;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QLabel#partitionValue {
+    color: #C084FC;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QProgressBar#partitionProgress {
+    background-color: #334155;
+    border: none;
+    border-radius: 5px;
+    min-height: 10px;
+    max-height: 10px;
+}
+
+QProgressBar#partitionProgress::chunk {
+    background-color: #C084FC;
+    border-radius: 5px;
+}
+
+/* Network Interface Card */
+
+QFrame#interfaceCard {
+    background-color: #111B2D;
+    border: 1px solid #263449;
+    border-radius: 8px;
+}
+
+QLabel#interfaceTitle {
+    color: #E2E8F0;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+/* Process Table */
+
+QTableWidget#processTable {
+    background-color: #111B2D;
+    alternate-background-color: #162235;
+    color: #E2E8F0;
+    border: 1px solid #263449;
+    border-radius: 8px;
+    gridline-color: transparent;
+    selection-background-color: #203B60;
+    selection-color: #E2E8F0;
+}
+
+QTableWidget#processTable::item {
+    padding: 5px;
+    border: none;
+}
+
+QTableWidget#processTable::item:selected {
+    background-color: #203B60;
+    color: #E2E8F0;
+}
+
+QTableWidget#processTable QHeaderView::section {
+    background-color: #1E293B;
+    color: #CBD5E1;
+    border: none;
+    border-bottom: 1px solid #334155;
+    padding: 10px;
+    font-weight: bold;
+}
+
+QLineEdit:focus,
+QComboBox:focus {
+    border: 1px solid #60A5FA;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #162235;
+    color: #E2E8F0;
+    selection-background-color: #203B60;
+    border: 1px solid #334155;
+}
+
+/* Historical Dashboard */
+
+QPushButton#primaryButton {
+    background-color: #203B60;
+    color: #60A5FA;
+    border: 1px solid #3B82F6;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+QPushButton#primaryButton:hover {
+    background-color: #294A75;
+    color: #DBEAFE;
+}
+
+QPushButton#primaryButton:pressed {
+    background-color: #1E3A5F;
+}
+
+QPushButton#primaryButton:disabled {
+    background-color: #1E293B;
+    color: #64748B;
+    border-color: #334155;
+}
+
+QCalendarWidget QWidget {
+    background-color: #162235;
+    color: #E2E8F0;
+}
+
+QCalendarWidget QAbstractItemView {
+    background-color: #162235;
+    color: #E2E8F0;
+    selection-background-color: #203B60;
+    selection-color: #60A5FA;
+}
