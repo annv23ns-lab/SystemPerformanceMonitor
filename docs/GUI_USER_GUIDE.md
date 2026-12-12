@@ -15,11 +15,22 @@ Activate the project virtual environment, ensure the configured MySQL server is 
 | Network | Inspect interface details and upload/download throughput. |
 | Processes | Select All Processes, Top CPU or Top Memory. Search by process name or PID; click column headers to sort. This is a monitoring view, not a process termination tool. |
 | History | Select a system and time range, then load historical metrics. |
-| Alerts / Settings | Placeholders for future development. |
+| Alerts | Live active alerts and session events; committed history and acknowledgement. |
+| Settings | Edit and save local alert rules for the next restart. |
 
 ## History workflow
 
 Select the monitored system, reload the systems list if necessary, choose Last Hour, Last 24 Hours, Last 7 Days or Custom, and click Load. Custom start must precede end and the range must not exceed seven days. Inputs and charts use local time; stored timestamps use UTC. Empty results indicate no matching records, not necessarily a connection failure. Query errors are displayed in the page.
+
+## Reports
+
+On History, select the system and time range, then click **Generate performance report...**. Review the report and use Export CSV or Export Excel with a new filename. Missing data is not zero; historical thresholds are fixed defaults. See [report export](REPORT_EXPORT.md).
+
+## Alerts and settings
+
+Live Alerts shows session-local active state and recent events. Committed History loads bounded database results by time, metric and severity. Select a committed warning/critical event to acknowledge it; this does not resolve the alert. See [Alerts Dashboard](ALERTS_DASHBOARD.md).
+
+Settings validates warning, critical, confirmation and hysteresis values. Save for the next restart; Restore defaults changes the draft until saved. Restart to apply. See [Application Settings](APPLICATION_SETTINGS.md).
 
 ## Database persistence
 
@@ -29,7 +40,7 @@ When MySQL is unavailable, restore its service and verify the application's stat
 
 ## Close
 
-Use the normal window close button. During shutdown the UI may show Stopping and Flushing queue while workers finish. The application then exits and prints a database writer summary in the launching terminal. Avoid force termination unless necessary, as unpersisted RAM queue contents may be lost.
+Use the normal window close button. During shutdown the UI may show Stopping and Flushing queue while workers finish. The application then exits and prints database and alert writer summaries in the launching terminal. Avoid force termination unless necessary, as unpersisted RAM queue contents may be lost.
 
 ## Troubleshooting
 

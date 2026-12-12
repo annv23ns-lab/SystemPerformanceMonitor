@@ -30,6 +30,8 @@ class MonitorService:
             settings.PARTITION_INTERVAL
         )
 
+        self._partition_observed_at = None
+
         self.interface_cache = DataCache(
             settings.NETWORK_INTERFACE_INTERVAL
         )
@@ -83,9 +85,13 @@ class MonitorService:
 
     def get_disk_info(self):
 
+        previous_update = self.partition_cache.last_updated
         partitions = self.partition_cache.get_or_update(
             self.disk_monitor.get_partitions
         )
+
+        if self.partition_cache.last_updated != previous_update:
+            self._partition_observed_at = datetime.now(timezone.utc).isoformat()
 
         return {
             "partitions": partitions,
@@ -122,9 +128,13 @@ class MonitorService:
             self.cpu_monitor.get_cpu_info
         )
 
+        cpu_source = (datetime.now(timezone.utc).isoformat(), time.monotonic())
+
         memory, memory_time = self.measure_module(
             self.memory_monitor.get_memory_info
         )
+
+        memory_source = (datetime.now(timezone.utc).isoformat(), time.monotonic())
 
         disk, disk_time = self.measure_module(
             self.get_disk_info
@@ -174,6 +184,14 @@ class MonitorService:
             "disk": disk,
             "network": network,
             "process": process_data,
+
+            # Capture identities are separate from the snapshot clock.
+            "alert_source": {
+                "cpu": cpu_source,
+                "memory": memory_source,
+                "disk": (self._partition_observed_at,
+                         self.partition_cache.last_updated),
+            },
 
             "process_metadata": {
                 "is_ready":

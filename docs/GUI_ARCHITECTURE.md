@@ -1,4 +1,4 @@
-# GUI architecture — Phase 4
+# GUI architecture — Phase 4 foundation and Phase 5 additions
 
 ## Responsibilities
 
@@ -18,7 +18,7 @@ flowchart LR
 
 ## Rendering design
 
-- The sidebar selects one of nine pages. Seven pages implement monitoring/history features; Alerts and Settings are placeholders.
+- The sidebar selects one of nine pages. Seven pages implement monitoring/history features; Phase 5 implements Alerts and Settings without adding navigation entries.
 - MainWindow retains the latest snapshot, appends numeric metrics to ChartHistory and updates only the active realtime page. History does not receive hidden realtime page updates.
 - On navigation, the latest snapshot and bounded history restore charts without duplicate samples. CPU core history is restored when the number of cores changes.
 - Realtime charts reuse existing curves, cached x-coordinates and bounded deques. Finite-data connections handle missing values; expensive antialiasing is disabled for realtime curves.
@@ -29,9 +29,13 @@ flowchart LR
 
 HistoryController executes repository queries off the GUI thread. HistoryPage supports last hour, last 24 hours, last seven days and custom ranges (maximum seven days). Local input times are converted to UTC for database queries. Results feed CPU, memory, aggregate disk and network charts and summary statistics. Empty and failed queries are represented explicitly. Relative ranges are refreshed before querying.
 
+## Phase 5 additions
+
+MonitoringController also coordinates AlertRuntime, an independent AlertWriter queue and live alert signals. Committed alert history uses a separate worker. MainWindow loads validated local alert rules at startup; Settings saves only for the next restart. History opens a report dialog that generates a structured report in a QThread and exports the same report object in a worker. See [Phase 5 architecture](ANALYTICS_ALERTS_ARCHITECTURE.md) and [report export](REPORT_EXPORT.md).
+
 ## Lifecycle
 
-Monitoring runs at a nominal one-second interval; process and database work have independent five-second intervals. On closing, MainWindow requests interruption and waits for both monitoring and historical workers to finish. DatabaseWriter attempts to flush accepted work within its shutdown policy. See [fault tolerance](DATABASE_FAULT_TOLERANCE.md) for durability limitations.
+Monitoring runs at a nominal one-second interval; process and database work have independent five-second intervals. On closing, MainWindow requests interruption and waits for monitoring, historical and alert-history workers and any active report dialog operation to finish. DatabaseWriter and AlertWriter attempt to flush accepted work within their shutdown policies. See [fault tolerance](DATABASE_FAULT_TOLERANCE.md) for durability limitations.
 
 ## Design tradeoffs
 

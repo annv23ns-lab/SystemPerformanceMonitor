@@ -1,0 +1,11 @@
+# Alerts Dashboard (Phase 5.6)
+
+The Alerts page replaces sidebar placeholder index 7; Settings remains a placeholder. Existing realtime dashboards and History navigation are unchanged. The monitoring thread's four alert signals feed the page through Qt's queued cross-thread connections to QWidget slots. Hidden live pages retain state in memory without rebuilding live tables. Active alerts are session state, not database state; missing observations do not imply recovery. Session events are limited to 200 and are labelled generated, not committed. The writer success counter includes idempotent replays.
+
+Committed history is manually loaded for the registered local system, with time (1h/24h/7d), metric and severity filters. UTC bounds are sent to the existing AlertRepository, and timestamps are displayed in local time. The result is capped at the latest 200 rows; no pagination is implemented. Changes to filters invalidate the displayed rows. Acknowledgement targets one committed warning/critical event; recovery rows cannot be acknowledged and acknowledgement does not modify the engine state.
+
+The AlertHistoryController QThread performs one read or acknowledgement at a time. No database I/O occurs in GUI slots. Controls are disabled while work is pending. On failure, the user can reload to verify state; there is no automatic retry of writes. MainWindow waits for both history controllers and monitoring before closing, without forcibly stopping a database call. A blocked database call can delay shutdown. The shared connection pool has only three connections, so concurrent history requests may fail and require manual retry.
+
+This change does not alter thresholds, schema, AlertWriter or the existing database writer. Active episodes are not restored across restarts. Real alert production depends on observed resource values and source freshness. No automatic history refresh is provided; use Load history to verify committed records. GUI tests use an injected fake repository, not MySQL writes. A live normal-workload smoke test may legitimately show zero alerts.
+
+Validation: `python -m pytest tests/test_alerts_dashboard.py -v`; then `python -m pytest -q`. The package was syntax-checked, but GUI runtime tests must be executed on the target Windows machine with PySide6 and pytest-qt installed.

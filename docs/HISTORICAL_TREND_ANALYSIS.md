@@ -1,0 +1,19 @@
+# Historical trend analysis (Phase 5.3)
+
+The pure `TrendService` complements the existing `AnalyticsService`. The four existing History datasets are inputs; neither service issues SQL or touches Qt. `test_trends.py` is a manual read-only MySQL smoke test; it reuses the ISO datetime parser in `test_analytics.py` (Phase 5.2).
+
+## Contract
+
+- UTC timestamps: naive timestamps represent UTC; offset-aware timestamps normalize to UTC. The query range is inclusive, positive and at most seven days. Out-of-range or malformed timestamps raise `ValueError`.
+- Buckets are anchored at the query start, default 300 seconds, half-open except the inclusive final bucket. A partial final bucket is allowed; exact end timestamps occur once in the last bucket. At most 10,080 buckets per series.
+- Each bucket carries the existing `MetricStatistics` (sample-weighted mean, median, nearest-rank P95, population standard deviation, valid and invalid counts). No interpolation or zero-filling. Empty buckets have no observations; unavailable buckets have no valid observations. First-to-last valid bucket mean difference requires at least two populated valid buckets and is descriptive, not a regression slope or forecast.
+- An internal gap is the elapsed time between consecutive distinct valid observation timestamps, strictly greater than the configured maximum (default 15 seconds, against nominal 5-second database writes). It does not establish a lost-snapshot count or distinguish shutdown, outage, irregular writes and absent values. Leading/trailing intervals are not counted as internal gaps; first/last valid timestamps are returned separately.
+- High-load runs require at least three consecutive valid observations at or above the threshold, with adjacent timestamps no more than 15 seconds apart by default. Invalid/low observations, duplicate timestamps or excessive gaps break a run. Duplicates still count in descriptive statistics. Runs can cross bucket boundaries. Observed span is last minus first timestamp, not proven continuous load duration or live alert latency. CPU/RAM thresholds 85%, Swap 80%, per-mountpoint Disk 90%; aggregate Disk and Network have no threshold. These are historical diagnostics, not the live Alert Engine or a hysteresis/recovery state machine.
+- Swap is unavailable at zero/missing capacity. Disk aggregate is sum(used)/sum(total) per snapshot, rejecting duplicate mounts or invalid capacity in that snapshot. Absent mountpoints in otherwise observed disk snapshots are marked unavailable in per-mountpoint trends to prevent false continuation of high-load runs. No missing snapshot is fabricated; unknown absent mounts cannot be inferred for aggregate capacity. Network uses B/s. Disk aggregation and numeric validation currently mirror Phase 5.2; the implementation relies on its internal numeric validator. Future changes must keep both contracts aligned.
+- The adapter accepts CPU, RAM, Swap, aggregate/per-mountpoint Disk and Network upload/download. Disk I/O and Collection Time are not queried at this step. Processing is in memory, sorted by time, and should run outside the GUI thread when integrated. The existing SQL API fetches all matching rows, so the bucket cap is not a database row cap.
+
+## Validation
+
+Run `python -m pytest tests/test_trend_service.py -v`, then `python test_trends.py --system-id 1 --start 2026-12-11T00:00:00 --end 2026-12-11T15:00:00` and `python -m pytest -q`.
+
+The fixed 15-hour range produces 180 five-minute buckets per series. If Phase 5.2 data is unchanged, each series for CPU/RAM/Swap/aggregate Disk/C/D/network upload/download has 85 valid observations. The actual gap counts, bucket occupancy and high-load runs must be measured, not inferred from descriptive statistics. No live alerts, GUI, migration or database writes are implemented by this module.
