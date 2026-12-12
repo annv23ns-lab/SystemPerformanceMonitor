@@ -5,7 +5,7 @@
 ![Tests](https://img.shields.io/badge/tests-186%20passed-brightgreen)
 ![Coverage](https://img.shields.io/badge/statement%20coverage-86%25-brightgreen)
 
-Academic Python desktop application for real-time system monitoring, MySQL persistence and historical visualization. Version 0.4.0 is the Phase 4 release candidate; publication follows merge and release verification. Windows 11 is the verified platform; Linux compatibility remains a development goal.
+Academic Python desktop application for real-time system monitoring, MySQL persistence and historical visualization. Version 0.4.0 completes Phase 4 — Desktop GUI Development and Performance Optimization. Windows 11 is the verified platform; Linux compatibility remains a development goal.
 
 ## Features
 

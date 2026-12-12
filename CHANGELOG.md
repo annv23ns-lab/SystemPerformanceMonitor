@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — release candidate (2026-12-12)
+## [0.4.0] - 2026-12-12
 
 ### Added
 - Desktop dashboard with Overview, CPU, Memory, Disk, Network, Processes and History pages; Alerts and Settings placeholders.
