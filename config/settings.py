@@ -7,7 +7,7 @@ class AppSettings:
 
     # Application
     APP_NAME: str = "System Performance Monitor"
-    APP_VERSION: str = "0.4.0"
+    APP_VERSION: str = "0.5.0"
 
     # Monitoring intervals (seconds)
     MONITOR_INTERVAL: float = 1.0

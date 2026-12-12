@@ -1,0 +1,2 @@
+# Phase 5.9: Excel report export (CSV uses the standard library)
+openpyxl==3.1.5

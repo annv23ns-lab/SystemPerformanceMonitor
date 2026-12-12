@@ -6,6 +6,7 @@ from PySide6.QtCore import QThread, Signal
 from config.settings import settings
 from services.monitor_service import MonitorService
 from services.database_writer import DatabaseWriter
+from services.alert_runtime import AlertRuntime
 
 
 class MonitoringController(QThread):
@@ -18,7 +19,12 @@ class MonitoringController(QThread):
     database_statistics = Signal(dict)
     database_status_changed = Signal(str, str)
 
-    def __init__(self, parent=None):
+    alert_statistics = Signal(dict)
+    alert_events_ready = Signal(object)
+    active_alerts_ready = Signal(object)
+    alert_error = Signal(str)
+
+    def __init__(self, parent=None, *, alert_rules=None):
         super().__init__(parent)
 
         self.interval = float(
@@ -30,6 +36,7 @@ class MonitoringController(QThread):
         )
 
         self.queue_capacity = 20
+        self.alert_rules = None if alert_rules is None else dict(alert_rules)
 
     def publish_database_statistics(self, writer):
 
@@ -83,6 +90,7 @@ class MonitoringController(QThread):
 
         monitor = None
         writer = None
+        alerts = None
 
         try:
 
@@ -132,6 +140,13 @@ class MonitoringController(QThread):
                     "queue_capacity": self.queue_capacity,
                 })
 
+            try:
+                alerts = AlertRuntime(monitor.get_system_info(), rules=self.alert_rules)
+                alerts.start()
+            except Exception as error:
+                self.alert_error.emit(f"Alert initialization error: {error}")
+                print("[Alert initialization error]", error)
+
             next_sample = time.monotonic()
             next_write = next_sample
 
@@ -165,6 +180,18 @@ class MonitoringController(QThread):
                     self.status_changed.emit(
                         "Collection error", "error"
                     )
+
+                # Evaluate every fresh sample; persistence runs independently.
+                if alerts is not None and snapshot is not None:
+                    try:
+                        events = alerts.observe(snapshot)
+                        if events:
+                            self.alert_events_ready.emit(events)
+                        self.active_alerts_ready.emit(alerts.active_alerts())
+                        self.alert_statistics.emit(alerts.get_statistics())
+                    except Exception as error:
+                        self.alert_error.emit(f"Alert evaluation error: {error}")
+                        print("[Alert evaluation error]", error)
 
                 # Submit snapshots without waiting for MySQL
 
@@ -266,6 +293,11 @@ class MonitoringController(QThread):
                     self.error_occurred.emit(
                         f"Monitoring shutdown error: {error}"
                     )
+
+            # Start alert drain before snapshot drain, so deadlines overlap.
+            alert_deadline = time.monotonic() + 15
+            if alerts is not None:
+                alerts.request_stop()
 
             # Flush queued snapshots before shutting down
 
@@ -369,6 +401,18 @@ class MonitoringController(QThread):
                     self.error_occurred.emit(
                         f"Database shutdown error: {error}"
                     )
+
+            if alerts is not None:
+                try:
+                    stopped = alerts.stop(timeout=max(0, alert_deadline - time.monotonic()))
+                    stats = alerts.get_statistics()
+                    self.alert_statistics.emit(stats)
+                    print("ALERT WRITER SHUTDOWN SUMMARY", stats)
+                    if not stopped:
+                        self.alert_error.emit("Alert shutdown timeout; pending outcomes unresolved")
+                        print("WARNING: Alert writer shutdown timeout")
+                except Exception as error:
+                    self.alert_error.emit(f"Alert shutdown error: {error}")
 
             self.status_changed.emit(
                 "Stopped", "idle"

@@ -8,14 +8,15 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QStackedWidget,
     QFrame,
+    QPushButton,
 )
 
 from config.settings import settings
+from config.alert_settings import load_alert_settings
 
 from ui.widgets.sidebar import Sidebar
 from ui.widgets.chart_history import ChartHistory
 
-from ui.pages.placeholder_page import PlaceholderPage
 from ui.pages.overview_page import OverviewPage
 from ui.pages.cpu_page import CPUPage
 from ui.pages.memory_page import MemoryPage
@@ -23,6 +24,9 @@ from ui.pages.disk_page import DiskPage
 from ui.pages.network_page import NetworkPage
 from ui.pages.process_page import ProcessPage
 from ui.pages.history_page import HistoryPage
+from ui.pages.alerts_page import AlertsPage
+from ui.pages.settings_page import SettingsPage
+from ui.pages.report_dialog import ReportDialog
 
 from ui.controllers.monitoring_controller import (
     MonitoringController
@@ -54,6 +58,8 @@ class MainWindow(QMainWindow):
 
         self._closing = False
         self._display_error = False
+
+        self.alert_settings = load_alert_settings()
 
         self.setup_window()
         self.setup_ui()
@@ -125,6 +131,12 @@ class MainWindow(QMainWindow):
 
         content_layout.addWidget(divider)
 
+        self.report_button = QPushButton("Generate performance report...")
+        self.report_button.clicked.connect(self.open_performance_report)
+        content_layout.addWidget(self.report_button)
+        self.report_dialog = ReportDialog(self)
+        self.report_dialog.worker.finished.connect(self.on_history_finished)
+
         # Page container
 
         self.stacked_widget = QStackedWidget()
@@ -160,18 +172,12 @@ class MainWindow(QMainWindow):
             self.on_history_finished
         )
 
-        # Remaining placeholder pages
+        self.alerts_page = AlertsPage()
+        self.stacked_widget.addWidget(self.alerts_page)
+        self.alerts_page.controller.finished.connect(self.on_history_finished)
 
-        for index in range(
-            7, len(Sidebar.PAGES)
-        ):
-
-            page = PlaceholderPage(
-                title=Sidebar.PAGES[index],
-                description=self.PAGE_DESCRIPTIONS[index]
-            )
-
-            self.stacked_widget.addWidget(page)
+        self.settings_page = SettingsPage(self.alert_settings)
+        self.stacked_widget.addWidget(self.settings_page)
 
         content_layout.addWidget(
             self.stacked_widget, 1
@@ -211,6 +217,8 @@ class MainWindow(QMainWindow):
             self.PAGE_DESCRIPTIONS[index]
         )
 
+        self.report_button.setVisible(index == 6)
+
         if index == 6:
 
             self.history_page.ensure_systems_loaded()
@@ -218,6 +226,30 @@ class MainWindow(QMainWindow):
         if (index != previous_index
                 and self.latest_snapshot is not None):
             self.refresh_active_page(restore_history=True)
+
+    @Slot()
+    def open_performance_report(self):
+        if self._closing:
+            return
+        if self.report_dialog.isVisible() or self.report_dialog.is_busy():
+            self.report_dialog.raise_()
+            self.report_dialog.activateWindow()
+            return
+        page = self.history_page
+        if page.is_busy():
+            self.statusBar().showMessage("Finish the History query before generating a report.", 5000)
+            return
+        system_id = page.system_selector.currentData()
+        if system_id is None:
+            self.statusBar().showMessage("Select a system in History first.", 5000)
+            return
+        page.apply_time_range()
+        start = page.to_utc_datetime(page.start_input.dateTime())
+        end = page.to_utc_datetime(page.end_input.dateTime())
+        if not 0 < (end - start).total_seconds() <= 604800:
+            self.statusBar().showMessage("Report range must be positive and at most seven days.", 5000)
+            return
+        self.report_dialog.open_report(system_id, start, end)
 
     def setup_status_bar(self):
 
@@ -238,7 +270,7 @@ class MainWindow(QMainWindow):
     def setup_monitoring(self):
 
         self.monitoring_controller = (
-            MonitoringController(self)
+            MonitoringController(self, alert_rules=self.alert_settings.rules)
         )
 
         self.monitoring_controller.snapshot_ready.connect(
@@ -272,6 +304,11 @@ class MainWindow(QMainWindow):
         self.overview_page.set_database_status(
             "Initializing", "info"
         )
+
+        self.monitoring_controller.alert_events_ready.connect(self.alerts_page.add_events)
+        self.monitoring_controller.active_alerts_ready.connect(self.alerts_page.set_active_alerts)
+        self.monitoring_controller.alert_statistics.connect(self.alerts_page.set_statistics)
+        self.monitoring_controller.alert_error.connect(self.alerts_page.set_error)
 
         self.monitoring_controller.start()
 
@@ -433,7 +470,7 @@ class MainWindow(QMainWindow):
         )
 
         history_running = (
-            self.history_page.is_busy()
+            self.history_page.is_busy() or self.alerts_page.is_busy() or self.report_dialog.is_busy()
         )
 
         if not monitoring_running and not history_running:
@@ -447,6 +484,8 @@ class MainWindow(QMainWindow):
         self._closing = True
 
         self.history_page.request_shutdown()
+        self.alerts_page.request_shutdown()
+        self.report_dialog.request_shutdown()
 
         if self.monitoring_controller.isRunning():
 
@@ -457,7 +496,7 @@ class MainWindow(QMainWindow):
         )
 
         history_running = (
-            self.history_page.is_busy()
+            self.history_page.is_busy() or self.alerts_page.is_busy() or self.report_dialog.is_busy()
         )
 
         if monitoring_running or history_running:
