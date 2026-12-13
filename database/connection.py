@@ -1,14 +1,13 @@
 import os
 import logging
-from pathlib import Path
 from threading import Lock
 from contextlib import contextmanager
 
-from dotenv import load_dotenv
 from mysql.connector import pooling, errors
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / '.env')
+from config.runtime_paths import load_database_environment
+
+load_database_environment()
 logger = logging.getLogger(__name__)
 
 

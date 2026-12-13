@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.0.0 — Finalization and packaging (release candidate, 2026-12-14)
+
+### Added
+- Rotating application file logs and safe selected operational summaries.
+- Windows x64 one-folder GUI and TCP client bundles using PyInstaller 6.22.3; explicit bundled resource and external configuration paths.
+- Final verification, performance consolidation, packaging and handover documentation.
+- Twenty additional automated test cases since v0.6.0 (610 total).
+
+### Fixed
+- Retired Matplotlib canvases no longer process deferred drawing; no constrained-layout warning in the finalization regression.
+- Disk tests no longer require a physical partition to exist; added simulated Windows/Linux, unavailable and inaccessible partition cases.
+- Missing QSS uses the default Qt theme.
+
+### Verification
+- Pre-packaging regression: 604 passed, 30 known warnings, 46.10 s; statement coverage 90.97%, combined coverage 89% rounded.
+- Packaging-specific regression: 18 passed in 0.83 s, including six new cases. Final v1.0.0 regression: 610/610 passed in 45.92 s, exit code 0; 40 Matplotlib Qt high-DPI deprecation warnings, no constrained-layout warning. Statement coverage 5,049/5,533 = 91.25%; branch coverage 1,011/1,280 = 78.98%; combined coverage 6,060/6,813 = 88.95% (89% rounded). Coverage scope: config, core, database, services and ui; standalone root scripts are outside the measured scope.
+- Windows GUI and client build succeeded; user accepted the main pages, six analytics charts, PNG/CSV/XLSX export, Alerts and Settings. Two packaged smoke sessions saved 67/67 snapshots, no failed/dropped/pending/in-flight snapshots; both exited 0. Local TCP accepted 10/10 samples, two IDs, zero rejects.
+
+### Known limitations
+- Unsigned Windows build; not yet tested on a clean machine without Python installed. MySQL is external. No schema migration from v0.6.0.
+- Full Linux desktop support unverified. Local TCP only; no authenticated device identity or remote telemetry persistence.
+- Known Matplotlib Qt high-DPI deprecation and occasional Qt ICC diagnostic; optional PyQtGraph OpenGL collection warning during build.
+- No fresh full performance benchmark of the executable; no alert was emitted in the packaged smoke sessions. Historical benchmark limitations remain.
+
 ## 0.6.0 — Academic requirements integration
 
 ### Added

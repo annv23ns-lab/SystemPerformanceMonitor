@@ -4,6 +4,7 @@ from copy import deepcopy
 from PySide6.QtCore import QThread, Signal
 
 from config.settings import settings
+from config.app_logging import LOGGER, log_counters
 from services.monitor_service import MonitorService
 from services.database_writer import DatabaseWriter
 from services.alert_runtime import AlertRuntime
@@ -121,6 +122,7 @@ class MonitoringController(QThread):
 
             except Exception as error:
 
+                LOGGER.warning("Database initialization failed")
                 self.database_status_changed.emit(
                     "Initialization failed", "error"
                 )
@@ -145,7 +147,7 @@ class MonitoringController(QThread):
                 alerts.start()
             except Exception as error:
                 self.alert_error.emit(f"Alert initialization error: {error}")
-                print("[Alert initialization error]", error)
+                LOGGER.warning("Alert initialization error")
 
             next_sample = time.monotonic()
             next_write = next_sample
@@ -191,7 +193,7 @@ class MonitoringController(QThread):
                         self.alert_statistics.emit(alerts.get_statistics())
                     except Exception as error:
                         self.alert_error.emit(f"Alert evaluation error: {error}")
-                        print("[Alert evaluation error]", error)
+                        LOGGER.warning("Alert evaluation error")
 
                 # Submit snapshots without waiting for MySQL
 
@@ -218,10 +220,7 @@ class MonitoringController(QThread):
                                 "Submission error", "error"
                             )
 
-                            print(
-                                "[Database Submission Error]",
-                                error
-                            )
+                            LOGGER.warning("Database submission error")
 
                         finally:
 
@@ -339,61 +338,27 @@ class MonitoringController(QThread):
                         )
                     )
 
-                    print("=" * 60)
-                    print("DATABASE WRITER SHUTDOWN SUMMARY")
-                    print("=" * 60)
-
-                    print(
-                        "Submitted Snapshots:",
-                        stats["submitted_snapshots"]
-                    )
-
-                    print(
-                        "Successful Writes:",
-                        stats["successful_writes"]
-                    )
-
-                    print(
-                        "Failed Writes:",
-                        stats["failed_writes"]
-                    )
-
-                    print(
-                        "Dropped Snapshots:",
-                        stats["dropped_snapshots"]
-                    )
-
-                    print(
-                        "Pending Snapshots:",
-                        stats["pending_snapshots"]
-                    )
-
-                    print(
-                        "Last Snapshot ID:",
-                        stats["last_snapshot_id"]
-                    )
-
-                    print(
-                        "Average Database Write:",
-                        f'{stats["average_write_time_ms"]:.2f} ms'
-                    )
-
-                    print(
-                        "Database Writer Running:",
-                        stats["is_running"]
-                    )
-
-                    print("In-flight Snapshots:", stats["in_flight_snapshots"])
-                    print("Retry Attempts:", stats["retry_attempts"])
-                    print("Recovered Snapshots:", stats["recovered_snapshots"])
+                    log_counters("DATABASE WRITER SHUTDOWN SUMMARY", stats, (
+                        ("Submitted Snapshots", "submitted_snapshots"),
+                        ("Successful Writes", "successful_writes"),
+                        ("Failed Writes", "failed_writes"),
+                        ("Dropped Snapshots", "dropped_snapshots"),
+                        ("Pending Snapshots", "pending_snapshots"),
+                        ("Last Snapshot ID", "last_snapshot_id"),
+                        ("Average Database Write (ms)", "average_write_time_ms"),
+                        ("Database Writer Running", "is_running"),
+                        ("In-flight Snapshots", "in_flight_snapshots"),
+                        ("Retry Attempts", "retry_attempts"),
+                        ("Recovered Snapshots", "recovered_snapshots"),
+                    ))
                     if stats["is_running"]:
-                        print("WARNING: Shutdown deadline reached; pending/in-flight outcomes unresolved")
+                        LOGGER.warning("Shutdown deadline reached; pending/in-flight outcomes unresolved")
                         self.database_status_changed.emit("Shutdown timeout", "error")
                         self.error_occurred.emit("Database shutdown timeout; pending/in-flight outcomes unresolved")
-                    print("=" * 60)
 
                 except Exception as error:
 
+                    LOGGER.error("Database shutdown error")
                     self.database_status_changed.emit(
                         "Shutdown error", "error"
                     )
@@ -407,11 +372,37 @@ class MonitoringController(QThread):
                     stopped = alerts.stop(timeout=max(0, alert_deadline - time.monotonic()))
                     stats = alerts.get_statistics()
                     self.alert_statistics.emit(stats)
-                    print("ALERT WRITER SHUTDOWN SUMMARY", stats)
+                    log_counters("ALERT WRITER SHUTDOWN SUMMARY", stats, (
+                        ("Submitted Events", "submitted_events"),
+                        ("Successful Writes", "successful_writes"),
+                        ("Failed Writes", "failed_writes"),
+                        ("Dropped Events", "dropped_events"),
+                        ("Pending Events", "pending_events"),
+                        ("In-flight Events", "in_flight_events"),
+                        ("Retry Attempts", "retry_attempts"),
+                        ("Registration Retries", "registration_retries"),
+                        ("Recovered Events", "recovered_events"),
+                        ("Skipped Snapshots", "skipped_snapshots"),
+                        ("Evaluation Errors", "evaluation_errors"),
+                        ("Active Alerts", "active_alerts"),
+                        ("Alert Writer Running", "is_running"),
+                    ))
+                    evaluation = stats.get("evaluation")
+                    if isinstance(evaluation, dict):
+                        log_counters("ALERT EVALUATION SUMMARY", evaluation, (
+                            ("Accepted Frames", "accepted_frames"),
+                            ("Ignored Frames", "ignored_frames"),
+                            ("Invalid Observations", "invalid_observations"),
+                            ("Missing Observations", "missing_observations"),
+                            ("Rejected Resources", "rejected_resources"),
+                            ("Gap Resets", "gap_resets"),
+                            ("Emitted Events", "emitted_events"),
+                        ))
                     if not stopped:
                         self.alert_error.emit("Alert shutdown timeout; pending outcomes unresolved")
-                        print("WARNING: Alert writer shutdown timeout")
+                        LOGGER.warning("Alert writer shutdown timeout")
                 except Exception as error:
+                    LOGGER.error("Alert shutdown error")
                     self.alert_error.emit(f"Alert shutdown error: {error}")
 
             self.status_changed.emit(

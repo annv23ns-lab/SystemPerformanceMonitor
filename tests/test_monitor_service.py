@@ -85,3 +85,13 @@ def test_worker_stop(monitor):
     monitor.stop()
 
     assert monitor.process_worker.is_running() is False
+
+
+def test_snapshot_without_physical_partitions(monitor, monkeypatch):
+    monkeypatch.setattr("core.disk_monitor.psutil.disk_partitions", lambda all=False: [])
+    snapshot = monitor.get_snapshot()
+    assert snapshot["disk"]["partitions"] == []
+    assert "io" in snapshot["disk"]
+    assert "usage_percent" in snapshot["cpu"]
+    assert "ram" in snapshot["memory"]
+    assert "io" in snapshot["network"]

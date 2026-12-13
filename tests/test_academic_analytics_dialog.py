@@ -1,6 +1,7 @@
 """Qt integration tests: no MySQL writes or live monitoring."""
 from datetime import datetime, timedelta, timezone
 from threading import Event
+import warnings
 from unittest.mock import Mock, MagicMock
 
 import pytest
@@ -57,16 +58,24 @@ def test_analysis_result(dashboard, qtbot):
 
 
 def test_switch_charts_no_query(dashboard, qtbot):
+    from PySide6.QtWidgets import QApplication
     dialog, generator = dashboard
     open_and_wait(dialog, qtbot)
-    for index in range(dialog.chart_selector.count()):
-        dialog.chart_selector.setCurrentIndex(index)
-        assert dialog._figure is not None
-        assert dialog._figure.axes[0].get_title()
-    dialog.chart_selector.setCurrentIndex(dialog.chart_selector.findData('histogram'))
-    assert dialog.metric_selector.isEnabled()
-    dialog.metric_selector.setCurrentIndex(dialog.metric_selector.findData('ram'))
-    assert 'RAM' in dialog._figure.axes[0].get_title()
+    # Capture rather than raise inside Qt callbacks: Matplotlib can catch
+    # exceptions raised by its idle-draw handler.
+    with warnings.catch_warnings(record=True) as observed:
+        warnings.simplefilter('always')
+        for index in range(dialog.chart_selector.count()):
+            dialog.chart_selector.setCurrentIndex(index)
+            assert dialog._figure is not None
+            assert dialog._figure.axes[0].get_title()
+        dialog.chart_selector.setCurrentIndex(dialog.chart_selector.findData('histogram'))
+        assert dialog.metric_selector.isEnabled()
+        dialog.metric_selector.setCurrentIndex(dialog.metric_selector.findData('ram'))
+        assert 'RAM' in dialog._figure.axes[0].get_title()
+        QApplication.processEvents()
+        dialog._canvas.draw()
+    assert not any('constrained_layout not applied' in str(w.message) for w in observed)
     assert generator.call_count == 1
 
 
@@ -175,3 +184,20 @@ def test_main_window_history_entry(qtbot, monkeypatch):
         if window.analytics_dialog is not None:
             assert window.analytics_dialog.worker.wait(5000)
         window.close()
+
+
+def test_retired_canvas_ignores_deferred_draw(dashboard, qtbot, monkeypatch):
+    from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+    dialog, generator = dashboard
+    open_and_wait(dialog, qtbot)
+    old = dialog._canvas
+    dialog.chart_selector.setCurrentIndex(dialog.chart_selector.findData('correlation'))
+    assert old.retired
+    assert not dialog._canvas.retired
+    draw = Mock()
+    monkeypatch.setattr(FigureCanvasQTAgg, 'draw', draw)
+    old.draw()
+    draw.assert_not_called()
+    dialog._canvas.draw()
+    draw.assert_called_once()
+    assert generator.call_count == 1

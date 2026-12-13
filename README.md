@@ -1,10 +1,10 @@
 # System Performance Monitor
 
-![Version](https://img.shields.io/badge/version-0.6.0-blue)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
-![Tests](https://img.shields.io/badge/tests-590%20passed-brightgreen)
+![Regression](https://img.shields.io/badge/regression-610%20passed-brightgreen)
 
-Academic Python desktop application for real-time system monitoring, MySQL persistence and historical visualization. Version 0.6.0 adds academic analytics and local TCP communication; publication follows merge and release verification. Windows 11 is the verified platform; Linux compatibility remains a development goal.
+Academic Python desktop application for real-time system monitoring, MySQL persistence and historical visualization. Version 1.0.0 completes Windows packaging and finalization. The candidate passed runtime acceptance on the development Windows 11 machine; the Git release is pending. Linux core compatibility has been partially tested, not full desktop support.
 
 ## Features
 
@@ -26,7 +26,7 @@ Academic Python desktop application for real-time system monitoring, MySQL persi
 - Academic analytics: Pandas alignment and time grouping, NumPy distribution statistics, six Matplotlib charts, on-demand History dialog and PNG export.
 - Local TCP communication: opt-in CPU/RAM/disk samples, JSON messages and acknowledgements, multiple client labels and a Network dialog with bounded in-memory charts.
 
-Packaging, warning review and cross-platform validation remain planned for Phase 7.
+Windows one-folder packages contain the GUI and a separate local TCP client. Rotating application logs, explicit runtime configuration paths and safe theme fallback are included.
 
 ## Architecture
 
@@ -61,7 +61,11 @@ flowchart TD
     Receiver --> Remote[Remote dialog / bounded RAM history]
 ```
 
-## Installation
+## Windows executable (recommended for users)
+
+Extract the complete Windows x64 distribution, retaining both `_internal` directories. MySQL 8.4 is installed separately. Follow [Quick start](packaging/QUICK_START.md) for database setup, then open `SystemPerformanceMonitor.exe`. Python and VS Code are not required by the bundled runtime. Do not ship a populated `.env`, logs or database dumps. The unsigned build was accepted on the development machine; a clean Windows machine has not yet been tested.
+
+## Installation from source
 
 Requires Python 3.14, Git and MySQL Community Server 8.4 (tested with Python 3.14.10 and MySQL 8.4.13). GUI uses PySide6 and PyQtGraph; monitoring uses psutil. Academic analysis uses NumPy, Pandas and Matplotlib (via requirements-visualization.txt). See `requirements.txt` for pinned dependencies.
 
@@ -92,7 +96,21 @@ For an existing v0.4.0 database, back up the database and apply `database/migrat
 python -m ui.app
 ```
 
+Run the module from the repository root, not `python ui/app.py` or the VS Code Run Python File action on that file.
+
 The existing terminal demonstration is available via `python test_realtime.py`.
+
+## Build on Windows
+
+With the source environment activated:
+
+```powershell
+python -m pip install -r requirements-build.txt
+python -m pip check
+powershell -NoProfile -File .\packaging\build_windows.ps1
+```
+
+Output: `dist/phase7/`. The script refuses to overwrite an existing distribution. The actual `.env` is never copied by the builder. See [Windows packaging](docs/WINDOWS_PACKAGING.md).
 
 ## Configuration
 
@@ -133,6 +151,7 @@ ui/           App, controllers, pages, models, widgets and themes
 tests/        Automated tests
 benchmarks/   Benchmark scripts and raw CSV results
 docs/         Technical reports and user guide
+packaging/    Windows build and quick start
 main.py       CLI entry point
 ```
 
@@ -143,6 +162,8 @@ python -m pytest -q
 python -m pytest -m gui -v
 python -m pytest --cov=core --cov=services --cov=database --cov=config --cov=ui --cov-report=term-missing --cov-report=html
 ```
+
+Final v1.0.0 regression: 610/610 passed in 45.92 s, exit code 0; 40 Matplotlib Qt high-DPI deprecation warnings, no constrained-layout warning. Statement coverage 5,049/5,533 = 91.25%; branch coverage 1,011/1,280 = 78.98%; combined coverage 6,060/6,813 = 88.95% (89% rounded). Coverage scope: config, core, database, services and ui; standalone root scripts are outside the measured scope. Earlier pre-packaging regression: 604/604; targeted packaging checks: 18/18. The executable accepted 67/67 database snapshots across two smoke sessions and 10/10 loopback TCP samples. See [final verification](docs/FINAL_ACCEPTANCE_REPORT.md) and [performance evaluation](docs/FINAL_PERFORMANCE_EVALUATION.md).
 
 Phase 6 verification: 590/590 tests passed in 51.06 s on Windows 11 / Python 3.14.10, exit code 0; 31 known warnings (30 Qt deprecation, one constrained layout). No new coverage measurement or benchmark was run. See [Phase 6 verification](docs/ACADEMIC_INTEGRATION_REPORT.md).
 
@@ -183,6 +204,13 @@ These are observed comparisons, not fully controlled causal estimates. Process-t
 - [TCP communication](docs/NETWORK_COMMUNICATION.md)
 - [Remote monitoring dashboard](docs/REMOTE_MONITORING_DASHBOARD.md)
 - [Phase 6 verification](docs/ACADEMIC_INTEGRATION_REPORT.md)
+- [Final project technical report](docs/FINAL_PROJECT_REPORT.md)
+- [Final acceptance report](docs/FINAL_ACCEPTANCE_REPORT.md)
+- [Final performance evaluation](docs/FINAL_PERFORMANCE_EVALUATION.md)
+- [Windows packaging](docs/WINDOWS_PACKAGING.md)
+- [Quick start](packaging/QUICK_START.md)
+- [Logging and warnings](docs/LOGGING_AND_WARNING_MANAGEMENT.md)
+- [Cross-platform compatibility](docs/CROSS_PLATFORM_COMPATIBILITY.md)
 - [Changelog](CHANGELOG.md)
 
 ## Roadmap
@@ -194,7 +222,7 @@ These are observed comparisons, not fully controlled causal estimates. Process-t
 | 3 MySQL persistence | Complete / merged |
 | 4 Desktop GUI | Complete / v0.4.0 |
 | 5 Analytics and alerts | Complete / v0.5.0 |
-| 6 Academic requirements integration | Implemented and validated; v0.6.0 release pending |
-| 7 Finalization and packaging | Planned / v1.0.0 |
+| 6 Academic requirements integration | Complete / v0.6.0 |
+| 7 Finalization and packaging | Implemented; Windows runtime accepted; release pending |
 
 Use feature branches and pull requests. GUI baseline checkpoint: `973b8ae` (local tag `gui-baseline`). Do not commit credentials, virtual environments or generated coverage artifacts.

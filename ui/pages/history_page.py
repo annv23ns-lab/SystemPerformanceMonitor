@@ -1,3 +1,5 @@
+from config.app_logging import LOGGER
+
 import math
 
 from collections import defaultdict
@@ -889,7 +891,7 @@ class HistoryPage(QWidget):
         if self._closing:
             return
 
-        print("[History Error]", message)
+        LOGGER.warning("History query error; see application status")
 
         self.query_status.set_status(
             "History query failed",
