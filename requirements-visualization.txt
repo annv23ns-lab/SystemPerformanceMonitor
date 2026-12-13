@@ -1,0 +1,2 @@
+# Phase 6.3: historical visualization
+matplotlib==3.11.2

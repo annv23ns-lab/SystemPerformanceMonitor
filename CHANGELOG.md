@@ -1,6 +1,33 @@
 # Changelog
 
-## 0.5.0 — release candidate (2026-12-12)
+## 0.6.0 — Academic requirements integration
+
+### Added
+- Read-only historical analysis with Pandas and NumPy, aligned samples, quartiles, histograms, time buckets and pairwise Pearson correlation.
+- Six Matplotlib charts, CLI PNG export and History Analytics Dashboard with cached chart switching.
+- Local TCP JSON receiver and opt-in clients, bounded messages, validation and acknowledgements.
+- Network Remote Monitoring dialog with per-client charts, bounded RAM history, start/stop and safe QThread shutdown.
+- 109 additional automated tests (590 total) and academic integration documentation.
+
+### Fixed
+- Deprecated Matplotlib colormap mutation replaced with `with_extremes()`.
+- Correlation heatmap layout and labels improved for wide canvases.
+- Remote dialog close and restart lifecycle corrected to join the worker before destruction.
+
+### Verification
+- Windows full regression: 590 passed, 31 warnings, 51.06 s, exit code 0; dependency check clean.
+- Local TCP CLI: 6/6 samples acknowledged, two client IDs, zero rejects, normal receiver shutdown.
+- Local TCP GUI: 20/20 accepted and acknowledged, two IDs, zero rejects; 37/37 targeted regression tests after lifecycle fix.
+- MySQL-backed academic GUI verified with up to 1,133 represented snapshots and 5,665 source rows in a selected 24-hour range.
+
+### Known limitations
+- Local TCP demonstration only; no LAN, authenticated device identities, encryption, remote commands or MySQL writes for client telemetry.
+- Academic reads use separate transactions; gaps remain missing, sample-weighted means are not time-weighted and correlation is not causation.
+- Known warnings: Qt high-DPI deprecation (30) and one Matplotlib constrained-layout warning during chart-switch test. ICC diagnostic may also occur outside pytest warnings summary.
+- No fresh coverage or performance benchmark in Phase 6. Windows packaging and cross-platform validation remain Phase 7 work.
+
+
+## 0.5.0 — Phase 5 (2026-12-12)
 
 ### Added
 - Resource statistics and historical trend analysis, with explicit missing samples, gaps and bounded report ranges.
@@ -12,7 +39,7 @@
 - 295 additional automated tests (481 total), integration diagnostics and technical documentation.
 
 ### Verification
-- 481 tests passed, statement coverage 90.41%, pure branch coverage 77.41%, combined 88.02%.
+- 481 tests passed, statement coverage 90.40%, pure branch coverage 77.41%, combined 88.02%.
 - Real MySQL outage: 1/1 synthetic alert and 36/36 submitted monitoring snapshots committed, no failed or dropped writes; synthetic cleanup and readback passed.
 - SQL integrity checks across 1,119 snapshots found no missing CPU/memory/disk I/O/network rows or duplicate groups; persisted acknowledgement verified.
 - Reduced performance evaluation: one valid 15-second Overview run, 1.265% normalized CPU, 274.569 MiB RSS, 2.0262 ms mean GUI callback; report and CSV/XLSX CLI operations each completed in under one second on the fixed 85-snapshot dataset.
