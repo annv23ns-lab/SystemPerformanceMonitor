@@ -137,6 +137,16 @@ class MainWindow(QMainWindow):
         self.report_dialog = ReportDialog(self)
         self.report_dialog.worker.finished.connect(self.on_history_finished)
 
+        self.analytics_dialog = None  # lazy import and creation
+        self.analytics_button = QPushButton("Open Analytics Dashboard...")
+        self.analytics_button.clicked.connect(self.open_academic_analytics)
+        content_layout.addWidget(self.analytics_button)
+
+        self.remote_dialog = None
+        self.remote_button = QPushButton("Open Remote Monitoring...")
+        self.remote_button.clicked.connect(self.open_remote_monitoring)
+        content_layout.addWidget(self.remote_button)
+
         # Page container
 
         self.stacked_widget = QStackedWidget()
@@ -218,6 +228,8 @@ class MainWindow(QMainWindow):
         )
 
         self.report_button.setVisible(index == 6)
+        self.analytics_button.setVisible(index == 6)
+        self.remote_button.setVisible(index == 4)
 
         if index == 6:
 
@@ -226,6 +238,48 @@ class MainWindow(QMainWindow):
         if (index != previous_index
                 and self.latest_snapshot is not None):
             self.refresh_active_page(restore_history=True)
+
+    @Slot()
+    def open_remote_monitoring(self):
+        if self._closing:
+            return
+        if self.remote_dialog is None:
+            from ui.pages.remote_monitoring_dialog import RemoteMonitoringDialog
+            self.remote_dialog = RemoteMonitoringDialog(self)
+            self.remote_dialog.receiver_finished.connect(self.on_history_finished)
+        self.remote_dialog.show()
+        self.remote_dialog.raise_()
+        self.remote_dialog.activateWindow()
+
+    @Slot()
+    def open_academic_analytics(self):
+        if self._closing:
+            return
+        dialog = self.analytics_dialog
+        if dialog is not None and (dialog.isVisible() or dialog.is_busy()):
+            dialog.raise_()
+            dialog.activateWindow()
+            return
+        page = self.history_page
+        if page.is_busy():
+            self.statusBar().showMessage("Finish the History query before starting analytics.", 5000)
+            return
+        system_id = page.system_selector.currentData()
+        if system_id is None:
+            self.statusBar().showMessage("Select a system in History first.", 5000)
+            return
+        page.apply_time_range()
+        start = page.to_utc_datetime(page.start_input.dateTime())
+        end = page.to_utc_datetime(page.end_input.dateTime())
+        if not 0 < (end - start).total_seconds() <= 604800:
+            self.statusBar().showMessage("Analytics range must be positive and at most seven days.", 5000)
+            return
+        if dialog is None:
+            from ui.pages.academic_analytics_dialog import AcademicAnalyticsDialog
+            dialog = AcademicAnalyticsDialog(self)
+            self.analytics_dialog = dialog
+            dialog.worker.finished.connect(self.on_history_finished)
+        dialog.open_analysis(system_id, start, end)
 
     @Slot()
     def open_performance_report(self):
@@ -471,6 +525,8 @@ class MainWindow(QMainWindow):
 
         history_running = (
             self.history_page.is_busy() or self.alerts_page.is_busy() or self.report_dialog.is_busy()
+            or (self.analytics_dialog is not None and self.analytics_dialog.is_busy())
+            or (self.remote_dialog is not None and self.remote_dialog.is_busy())
         )
 
         if not monitoring_running and not history_running:
@@ -486,6 +542,10 @@ class MainWindow(QMainWindow):
         self.history_page.request_shutdown()
         self.alerts_page.request_shutdown()
         self.report_dialog.request_shutdown()
+        if self.analytics_dialog is not None:
+            self.analytics_dialog.request_shutdown()
+        if self.remote_dialog is not None:
+            self.remote_dialog.request_shutdown()
 
         if self.monitoring_controller.isRunning():
 
@@ -497,6 +557,8 @@ class MainWindow(QMainWindow):
 
         history_running = (
             self.history_page.is_busy() or self.alerts_page.is_busy() or self.report_dialog.is_busy()
+            or (self.analytics_dialog is not None and self.analytics_dialog.is_busy())
+            or (self.remote_dialog is not None and self.remote_dialog.is_busy())
         )
 
         if monitoring_running or history_running:

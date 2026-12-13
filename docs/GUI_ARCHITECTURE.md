@@ -1,4 +1,4 @@
-# GUI architecture — Phase 4 foundation and Phase 5 additions
+# GUI architecture — Phases 4–6
 
 ## Responsibilities
 
@@ -33,9 +33,13 @@ HistoryController executes repository queries off the GUI thread. HistoryPage su
 
 MonitoringController also coordinates AlertRuntime, an independent AlertWriter queue and live alert signals. Committed alert history uses a separate worker. MainWindow loads validated local alert rules at startup; Settings saves only for the next restart. History opens a report dialog that generates a structured report in a QThread and exports the same report object in a worker. See [Phase 5 architecture](ANALYTICS_ALERTS_ARCHITECTURE.md) and [report export](REPORT_EXPORT.md).
 
+## Phase 6 additions
+
+History opens a separate academic analytics dialog. A worker performs read-only repository queries and Pandas/NumPy analysis; Matplotlib rendering and PNG export run on the GUI thread and chart switching reuses the result. The Network page opens a local TCP demonstration dialog. Its receiver runs in a QThread, accepts short connections sequentially and publishes lock-protected state and bounded per-ID history. A GUI timer polls every 500 ms. No remote samples enter MySQL or the local alert engine. The nine sidebar entries remain unchanged. See [academic dashboard](ACADEMIC_ANALYTICS_DASHBOARD.md) and [local TCP dashboard](REMOTE_MONITORING_DASHBOARD.md).
+
 ## Lifecycle
 
-Monitoring runs at a nominal one-second interval; process and database work have independent five-second intervals. On closing, MainWindow requests interruption and waits for monitoring, historical and alert-history workers and any active report dialog operation to finish. DatabaseWriter and AlertWriter attempt to flush accepted work within their shutdown policies. See [fault tolerance](DATABASE_FAULT_TOLERANCE.md) for durability limitations.
+Monitoring runs at a nominal one-second interval; process and database work have independent five-second intervals. On closing, MainWindow requests interruption and waits for monitoring, historical and alert-history workers and any active report dialog operation to finish. The academic dialog waits for active analysis. Remote dialog close and completion stop and join its worker before Qt destruction; Stop Server remains asynchronous. DatabaseWriter and AlertWriter attempt to flush accepted work within their shutdown policies. See [fault tolerance](DATABASE_FAULT_TOLERANCE.md) for durability limitations.
 
 ## Design tradeoffs
 

@@ -1,11 +1,10 @@
 # System Performance Monitor
 
-![Version](https://img.shields.io/badge/version-0.5.0-blue)
+![Version](https://img.shields.io/badge/version-0.6.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
-![Tests](https://img.shields.io/badge/tests-481%20passed-brightgreen)
-![Coverage](https://img.shields.io/badge/statement%20coverage-90%25-brightgreen)
+![Tests](https://img.shields.io/badge/tests-590%20passed-brightgreen)
 
-Academic Python desktop application for real-time system monitoring, MySQL persistence and historical visualization. Version 0.5.0 targets the Phase 5 analytics and alerts release; publication follows merge and release verification. Windows 11 is the verified platform; Linux compatibility remains a development goal.
+Academic Python desktop application for real-time system monitoring, MySQL persistence and historical visualization. Version 0.6.0 adds academic analytics and local TCP communication; publication follows merge and release verification. Windows 11 is the verified platform; Linux compatibility remains a development goal.
 
 ## Features
 
@@ -24,7 +23,10 @@ Academic Python desktop application for real-time system monitoring, MySQL persi
 - Settings: validated local alert rules, applied after restart.
 - Reports: TXT preview and CLI, CSV and five-sheet Excel export from History, with explicit limits and missing-data semantics.
 
-Packaging and cross-platform validation remain planned for Phase 6.
+- Academic analytics: Pandas alignment and time grouping, NumPy distribution statistics, six Matplotlib charts, on-demand History dialog and PNG export.
+- Local TCP communication: opt-in CPU/RAM/disk samples, JSON messages and acknowledgements, multiple client labels and a Network dialog with bounded in-memory charts.
+
+Packaging, warning review and cross-platform validation remain planned for Phase 7.
 
 ## Architecture
 
@@ -53,11 +55,15 @@ flowchart TD
     Historical --> Report[ReportService / Analytics and Trends]
     AR --> Report
     Report --> Export[Report preview / CSV / XLSX]
+    Historical --> Academic[AcademicAnalyticsService / Pandas and NumPy]
+    Academic --> Charts[Analytics dialog / Matplotlib]
+    Client[Opt-in local telemetry clients] -->|TCP JSON / loopback| Receiver[Telemetry receiver / QThread]
+    Receiver --> Remote[Remote dialog / bounded RAM history]
 ```
 
 ## Installation
 
-Requires Python 3.14, Git and MySQL Community Server 8.4 (tested with Python 3.14.10 and MySQL 8.4.13). GUI uses PySide6 and PyQtGraph; monitoring uses psutil. See `requirements.txt` for pinned dependencies.
+Requires Python 3.14, Git and MySQL Community Server 8.4 (tested with Python 3.14.10 and MySQL 8.4.13). GUI uses PySide6 and PyQtGraph; monitoring uses psutil. Academic analysis uses NumPy, Pandas and Matplotlib (via requirements-visualization.txt). See `requirements.txt` for pinned dependencies.
 
 ```powershell
 git clone https://github.com/annv23ns-lab/SystemPerformanceMonitor.git
@@ -103,6 +109,19 @@ python export_report.py --system-id 1 --start "2026-12-11T00:00:00" --end "2026-
 
 Replace system ID and range with local data. Reports are summaries, not raw snapshot exports; queries use separate transactions. Acknowledgement marks a committed warning/critical event as seen, not resolved. Alert state is session-local and RAM queues are not durable across abrupt termination.
 
+## Academic analytics and local TCP demonstration
+
+In History, select a system and time range (up to seven days), open **Open Analytics Dashboard...**, select a bucket and click **Analyze data**. Choose Resource trends, Network trends, Resource means, Histogram, Box plot or Pearson correlation. Use **Export PNG** with a new filename. Charts use UTC; missing samples are not filled with zero. See [academic analytics](docs/ACADEMIC_ANALYTICS.md) and [dashboard guide](docs/ACADEMIC_ANALYTICS_DASHBOARD.md).
+
+In Network, open **Open Remote Monitoring...** and click **Start Server** on port 1400. With the GUI receiver running, execute these commands in separate terminals with the virtual environment active:
+
+```powershell
+python remote_monitor_client.py --client-id client-1 --count 10
+python remote_monitor_client.py --client-id client-2 --count 10
+```
+
+Select a client to view up to 60 samples. Stop Server or close the dialog to stop the receiver. Alternatively run `python remote_monitor_server.py` instead of the GUI receiver, not both on the same port. This is an opt-in, IPv4 loopback-only demonstration on one machine, not authenticated remote device monitoring. Client IDs are labels, and ACK confirms acceptance in RAM, not MySQL persistence. No LAN exposure, no new database migration. See [network communication](docs/NETWORK_COMMUNICATION.md) and [remote dashboard](docs/REMOTE_MONITORING_DASHBOARD.md).
+
 ## Repository layout
 
 ```text
@@ -125,7 +144,9 @@ python -m pytest -m gui -v
 python -m pytest --cov=core --cov=services --cov=database --cov=config --cov=ui --cov-report=term-missing --cov-report=html
 ```
 
-Phase 5 verification: 481/481 tests passed, 4,081/4,514 statements covered (90.41%), 788/1,018 branches covered (77.41%), combined coverage 88.02%. Controlled MySQL outage recovery and committed acknowledgement were verified. A reduced performance evaluation used one valid 15-second Overview run after 10-second warm-up and three single CLI timings. See the Phase 5 reports below; these results are not a full replicated benchmark.
+Phase 6 verification: 590/590 tests passed in 51.06 s on Windows 11 / Python 3.14.10, exit code 0; 31 known warnings (30 Qt deprecation, one constrained layout). No new coverage measurement or benchmark was run. See [Phase 6 verification](docs/ACADEMIC_INTEGRATION_REPORT.md).
+
+Historical Phase 5 verification: 481/481 tests passed, 4,081/4,514 statements covered (90.40%), 788/1,018 branches covered (77.41%), combined coverage 88.02%. Controlled MySQL outage recovery and committed acknowledgement were verified. A reduced performance evaluation used one valid 15-second Overview run after 10-second warm-up and three single CLI timings. See the Phase 5 reports below; these results are not a full replicated benchmark.
 
 Historical Phase 4 verification: 186/186 tests passed (92 GUI tests); statement coverage 2,496/2,896 = 86.19% (reported as 86%). GUI benchmark: 15 valid runs per stage, five scenarios, three repetitions, 60 s measurement and 10 s warm-up each.
 
@@ -156,6 +177,12 @@ These are observed comparisons, not fully controlled causal estimates. Process-t
 - [Report export](docs/REPORT_EXPORT.md)
 - [Phase 5 testing report](docs/ANALYTICS_ALERTS_TESTING_REPORT.md)
 - [Phase 5 performance evaluation](docs/ANALYTICS_ALERTS_PERFORMANCE_REPORT.md)
+- [Academic analytics](docs/ACADEMIC_ANALYTICS.md)
+- [Matplotlib visualization](docs/ACADEMIC_VISUALIZATION.md)
+- [Analytics dashboard](docs/ACADEMIC_ANALYTICS_DASHBOARD.md)
+- [TCP communication](docs/NETWORK_COMMUNICATION.md)
+- [Remote monitoring dashboard](docs/REMOTE_MONITORING_DASHBOARD.md)
+- [Phase 6 verification](docs/ACADEMIC_INTEGRATION_REPORT.md)
 - [Changelog](CHANGELOG.md)
 
 ## Roadmap
@@ -166,7 +193,8 @@ These are observed comparisons, not fully controlled causal estimates. Process-t
 | 2 Monitoring core | Complete / merged |
 | 3 MySQL persistence | Complete / merged |
 | 4 Desktop GUI | Complete / v0.4.0 |
-| 5 Analytics and alerts | Implemented and validated; v0.5.0 release pending |
-| 6 Finalization | Planned |
+| 5 Analytics and alerts | Complete / v0.5.0 |
+| 6 Academic requirements integration | Implemented and validated; v0.6.0 release pending |
+| 7 Finalization and packaging | Planned / v1.0.0 |
 
 Use feature branches and pull requests. GUI baseline checkpoint: `973b8ae` (local tag `gui-baseline`). Do not commit credentials, virtual environments or generated coverage artifacts.

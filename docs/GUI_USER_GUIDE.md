@@ -22,6 +22,14 @@ Activate the project virtual environment, ensure the configured MySQL server is 
 
 Select the monitored system, reload the systems list if necessary, choose Last Hour, Last 24 Hours, Last 7 Days or Custom, and click Load. Custom start must precede end and the range must not exceed seven days. Inputs and charts use local time; stored timestamps use UTC. Empty results indicate no matching records, not necessarily a connection failure. Query errors are displayed in the page.
 
+## Academic analytics
+
+Select History, system and range, then **Open Analytics Dashboard...**. Choose the bucket interval and click **Analyze data**. Select one of six charts; Histogram supports CPU, RAM, Swap or Disk. The table uses sample-weighted statistics; chart gaps mean unavailable data. Use Export PNG with a new filename. See [Analytics Dashboard](ACADEMIC_ANALYTICS_DASHBOARD.md).
+
+## Local TCP monitoring demonstration
+
+Select Network → **Open Remote Monitoring...** → **Start Server**. Use port 1400 by default. Run `python remote_monitor_client.py --client-id client-1 --count 10` in another activated terminal; repeat with client-2. Select a client in the chart selector. Stop Server retains the display; starting again resets the session. Closing the dialog stops its receiver. Do not run the standalone receiver on the same port simultaneously. The demo is restricted to 127.0.0.1 and uses RAM only; IDs seen does not mean connected physical devices. See [Remote Monitoring Dashboard](REMOTE_MONITORING_DASHBOARD.md).
+
 ## Reports
 
 On History, select the system and time range, then click **Generate performance report...**. Review the report and use Export CSV or Export Excel with a new filename. Missing data is not zero; historical thresholds are fixed defaults. See [report export](REPORT_EXPORT.md).
