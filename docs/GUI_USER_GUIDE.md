@@ -2,6 +2,9 @@
 
 ## Start
 
+For the packaged Windows build, follow [Quick start](../packaging/QUICK_START.md) and launch the EXE directly. For source development use the following method.
+
+
 Activate the project virtual environment, ensure the configured MySQL server is running and run `python -m ui.app` from the repository root. See the [README](../README.md) for setup. On Windows, `Get-Service -Name MySQL84` checks the tested service name.
 
 ## Navigate
@@ -28,7 +31,7 @@ Select History, system and range, then **Open Analytics Dashboard...**. Choose t
 
 ## Local TCP monitoring demonstration
 
-Select Network → **Open Remote Monitoring...** → **Start Server**. Use port 1400 by default. Run `python remote_monitor_client.py --client-id client-1 --count 10` in another activated terminal; repeat with client-2. Select a client in the chart selector. Stop Server retains the display; starting again resets the session. Closing the dialog stops its receiver. Do not run the standalone receiver on the same port simultaneously. The demo is restricted to 127.0.0.1 and uses RAM only; IDs seen does not mean connected physical devices. See [Remote Monitoring Dashboard](REMOTE_MONITORING_DASHBOARD.md).
+Select Network → **Open Remote Monitoring...** → **Start Server**. Use port 1400 by default. Run `python remote_monitor_client.py --client-id client-1 --count 10` in another activated terminal; repeat with client-2. In the Windows distribution use `SPMClient.exe` with the same arguments instead, from its own directory. Start the receiver before running either client. Select a client in the chart selector. Stop Server retains the display; starting again resets the session. Closing the dialog stops its receiver. Do not run the standalone receiver on the same port simultaneously. The demo is restricted to 127.0.0.1 and uses RAM only; IDs seen does not mean connected physical devices. See [Remote Monitoring Dashboard](REMOTE_MONITORING_DASHBOARD.md).
 
 ## Reports
 

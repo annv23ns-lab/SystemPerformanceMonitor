@@ -26,6 +26,26 @@ def analyze_history(system_id, start, end, *, bucket_seconds):
         system_id, start, end, bucket_seconds=bucket_seconds)
 
 
+class AnalyticsCanvas(FigureCanvasQTAgg):
+    """Ignore deferred draws after this canvas has been replaced by another chart."""
+    def __init__(self, figure):
+        self.retired = False
+        super().__init__(figure)
+
+    def retire(self):
+        self.retired = True
+        # Disable layout on discarded figures even if a backend draw is pending.
+        self.figure.set_layout_engine('none')
+
+    def draw(self):
+        if not self.retired:
+            super().draw()
+
+    def draw_idle(self):
+        if not self.retired:
+            super().draw_idle()
+
+
 class AnalyticsToolbar(NavigationToolbar2QT):
     # Keep PNG export on the explicitly non-overwriting application action.
     toolitems = tuple(item for item in NavigationToolbar2QT.toolitems
@@ -138,6 +158,8 @@ class AcademicAnalyticsDialog(QDialog):
         self.close_button.setEnabled(not self.is_busy())
 
     def _clear_figure(self):
+        if self._canvas is not None:
+            self._canvas.retire()
         for widget in (self._toolbar, self._canvas):
             if widget is not None:
                 self.figure_layout.removeWidget(widget)
@@ -201,7 +223,7 @@ class AcademicAnalyticsDialog(QDialog):
         try:
             figure = AcademicVisualizationService.create_figure(
                 self._analysis, self.chart_selector.currentData(), metric=self.metric_selector.currentData())
-            canvas = FigureCanvasQTAgg(figure)
+            canvas = AnalyticsCanvas(figure)
             canvas.setMinimumSize(600, 300)
             toolbar = AnalyticsToolbar(canvas, self)
             self._figure, self._canvas, self._toolbar = figure, canvas, toolbar

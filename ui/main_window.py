@@ -1,3 +1,5 @@
+from config.app_logging import LOGGER
+
 from PySide6.QtCore import Slot, QTimer
 
 from PySide6.QtWidgets import (
@@ -485,7 +487,7 @@ class MainWindow(QMainWindow):
     @Slot(str)
     def on_monitoring_error(self, message):
 
-        print("[Monitoring Error]", message)
+        LOGGER.warning("Monitoring error; see application status")
 
         if not self._closing:
 

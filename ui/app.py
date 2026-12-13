@@ -1,30 +1,28 @@
 
 import sys
 
-from pathlib import Path
-
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from config.settings import settings
+from config.runtime_paths import theme_path
+from config.app_logging import LOGGER, configure_app_logging, close_app_logging
 from ui.main_window import MainWindow
 
 
-THEME_PATH = (
-    Path(__file__).resolve().parent
-    / "themes"
-    / "dark.qss"
-)
+THEME_PATH = theme_path()
 
 
 def load_theme(app):
     """Load the application stylesheet."""
 
-    stylesheet = THEME_PATH.read_text(
-        encoding="utf-8"
-    )
-
+    try:
+        stylesheet = THEME_PATH.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        LOGGER.warning("Theme unavailable; using the default Qt appearance.")
+        return False
     app.setStyleSheet(stylesheet)
+    return True
 
 
 def create_application():
@@ -55,12 +53,23 @@ def create_application():
 def main():
     """Launch the desktop application."""
 
-    app = create_application()
-
-    window = MainWindow()
-    window.show()
-
-    return app.exec()
+    log_file = configure_app_logging()
+    try:
+        LOGGER.info("Application started | version=%s", settings.APP_VERSION)
+        app = create_application()
+        if log_file is None:
+            QMessageBox.warning(None, "Logging unavailable",
+                                "Cannot open the application log file. Monitoring can continue.")
+        window = MainWindow()
+        window.show()
+        code = app.exec()
+        LOGGER.info("Application exited | code=%s", code)
+        return code
+    except Exception:
+        LOGGER.error("Application startup or event loop failed")
+        raise
+    finally:
+        close_app_logging()
 
 
 if __name__ == "__main__":
